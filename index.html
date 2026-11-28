@@ -134,8 +134,70 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
   <link rel="stylesheet" href="css/site.css">
+  <!-- Écran de chargement : logo préchargé, défilement bloqué tant qu'il est affiché -->
+  <link rel="preload" as="image" href="assets/logo-elm-design-or-preloader.webp" fetchpriority="high">
+  <script>try{if(sessionStorage.getItem('elm-preloader')!=='1')document.documentElement.classList.add('is-preloading')}catch(e){document.documentElement.classList.add('is-preloading')}</script>
+  <noscript><style>#elm-preloader{display:none}</style></noscript>
 </head>
 <body class="antialiased font-sans selection:bg-purple-500/30 selection:text-cyan-200">
+
+  <!-- ÉCRAN DE CHARGEMENT (logo doré, couleurs du site) -->
+  <div id="elm-preloader" role="status" aria-live="polite" aria-label="Chargement ELM Design">
+    <div class="elm-curtain elm-curtain--top"></div>
+    <div class="elm-curtain elm-curtain--bottom"></div>
+    <div class="elm-preloader__glow" aria-hidden="true"></div>
+    <div class="elm-preloader__content">
+      <div class="elm-logo-stage">
+        <img class="elm-logo-img" src="assets/logo-elm-design-or-preloader.webp" alt="" width="900" height="735" fetchpriority="high">
+        <span class="elm-logo-shine" aria-hidden="true"></span>
+        <span class="elm-star" aria-hidden="true"></span>
+      </div>
+      <div class="elm-loader-meta" aria-hidden="true">
+        <div class="elm-progress-track"><div id="elm-progress-fill" class="elm-progress-fill"></div></div>
+        <div id="elm-progress-label" class="elm-progress-label">0%</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var html = document.documentElement, pre = document.getElementById('elm-preloader');
+      var fill = document.getElementById('elm-progress-fill'), label = document.getElementById('elm-progress-label');
+      // Signale au reste du site que l'écran s'ouvre (titres et machine à écrire démarrent à ce moment)
+      var opened = function () { window.__elmOpened = true; document.dispatchEvent(new Event('elm:preloader-opening')); };
+      var seen = false;
+      try { seen = sessionStorage.getItem('elm-preloader') === '1'; } catch (e) {}
+      if (seen || !pre) { if (pre) pre.remove(); html.classList.remove('is-preloading'); opened(); return; }  // une fois par visite
+      try { sessionStorage.setItem('elm-preloader', '1'); } catch (e) {}
+
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var MIN_MS = reduce ? 500 : 2600;   // le temps que l'animation du logo se joue
+      var start = Date.now(), progress = 0, loaded = document.readyState === 'complete', dismissed = false;
+      addEventListener('load', function () { loaded = true; });
+
+      function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        fill.style.width = '100%'; label.textContent = '100%';
+        setTimeout(function () { pre.classList.add('is-opening'); opened(); }, 160);
+        setTimeout(function () {
+          pre.classList.add('is-leaving');
+          html.classList.remove('is-preloading');
+          setTimeout(function () { pre.remove(); }, 820);
+        }, 920);
+      }
+      var timer = setInterval(function () {
+        var ready = loaded && Date.now() - start >= MIN_MS;
+        var cap = ready ? 100 : 88;
+        var step = progress < 55 ? 3.2 : progress < 85 ? 1.8 : 1.2;
+        progress = Math.min(cap, progress + step);
+        fill.style.width = progress.toFixed(1) + '%';
+        label.textContent = Math.round(progress) + '%';
+        if (ready && progress >= 100) { clearInterval(timer); dismiss(); }
+      }, 45);
+      setTimeout(function () { clearInterval(timer); dismiss(); }, 5000); // ne bloque jamais le visiteur
+    })();
+  </script>
+
 
   <!-- Vidéo de fond (validée) sous un voile sombre, puis réseau de particules par-dessus -->
   <div class="bg-video" id="bgVideo" aria-hidden="true">

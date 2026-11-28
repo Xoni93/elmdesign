@@ -125,7 +125,9 @@
       else if (deleting && c === 0) { deleting = false; w = (w + 1) % WORDS.length; delay = 400; }
       setTimeout(tick, delay);
     };
-    setTimeout(tick, START_MS);
+    const begin = () => setTimeout(tick, START_MS);
+    if (document.getElementById('elm-preloader') && !window.__elmOpened) document.addEventListener('elm:preloader-opening', begin, { once: true });
+    else begin();
   }
 
   /* ------------------------------------------------------------------

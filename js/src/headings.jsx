@@ -103,5 +103,8 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     ...document.querySelectorAll("[data-ste]"),
     ...[...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((h) => !h.querySelector("[data-ste]") && !h.closest("[data-ste]")),
   ];
-  targets.forEach(mount);
+  const run = () => targets.forEach(mount);
+  // Avec l'écran de chargement, les titres démarrent quand il s'ouvre (sinon l'animation se jouerait en dessous)
+  if (document.getElementById("elm-preloader") && !window.__elmOpened) document.addEventListener("elm:preloader-opening", run, { once: true });
+  else run();
 }
