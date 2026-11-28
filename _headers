@@ -1,0 +1,12 @@
+# Cloudflare Pages — en-têtes HTTP
+# Les adresses d'aperçu (*.pages.dev, dont apercu.elmdesign.pages.dev) ne doivent pas
+# apparaître dans Google : seul https://elmdesign.fr est indexé.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# Images et vidéo : mises en cache 7 jours par les navigateurs (site plus rapide)
+/assets/*
+  Cache-Control: public, max-age=604800

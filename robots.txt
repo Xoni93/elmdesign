@@ -1,0 +1,5 @@
+# ELM Design — https://elmdesign.fr
+User-agent: *
+Allow: /
+
+Sitemap: https://elmdesign.fr/sitemap.xml
