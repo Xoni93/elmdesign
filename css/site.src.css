@@ -98,6 +98,23 @@ section[id] { scroll-margin-top: 96px; }
   .sim-type-btn:not(.is-active):hover, .sim-feature:hover { background: rgba(255, 255, 255, .07); }
 }
 
+/* Cartes de services : halo doré qui suit la souris, carte qui se soulève au survol */
+.service-card {
+  position: relative; overflow: hidden;
+  transition: transform .3s ease, border-color .3s ease;
+}
+.service-card > * { position: relative; z-index: 1; } /* le texte reste net au-dessus du halo */
+.service-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgba(229, 193, 88, .25), transparent 40%);
+  opacity: 0; transition: opacity .3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover { transform: translateY(-5px); border-color: rgba(229, 193, 88, .4); }
+  .service-card:hover::before { opacity: 1; }
+}
+.service-card:active { transform: scale(.98); } /* retour au toucher sur mobile */
+
 /* Bordure lumineuse qui suit la souris */
 .glow-card { position: relative; transition: transform .15s ease-out, box-shadow .3s ease; transform-style: preserve-3d; }
 .glow-card::before {

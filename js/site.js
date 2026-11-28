@@ -145,6 +145,19 @@
   }
 
   /* ------------------------------------------------------------------
+     5 bis. Cartes de services : position de la souris pour le halo doré
+  ------------------------------------------------------------------ */
+  if (finePointer) {
+    $$('.service-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--x', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--y', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
      6. Apparition au défilement + ligne de la méthode
   ------------------------------------------------------------------ */
   const line = $('#process-line-bar');
