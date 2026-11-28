@@ -30,6 +30,12 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
 #toast-notification { bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
 #contact { padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); }
 
+/* Menu mobile : défile s'il est plus haut que l'écran (téléphone en paysage) */
+#mobile-menu {
+  max-height: calc(100svh - 6.5rem - env(safe-area-inset-top, 0px));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+
 /* Retour au toucher : réaction dès que le doigt se pose */
 .press, .sim-type-btn, .sim-feature { transition: transform 120ms var(--ease), background-color 150ms ease, border-color 150ms ease; }
 .press:active, .sim-type-btn:active, .sim-feature:active { transform: scale(.97); }
@@ -113,7 +119,6 @@ section[id] { scroll-margin-top: 96px; }
   .service-card:hover { transform: translateY(-5px); border-color: rgba(229, 193, 88, .4); }
   .service-card:hover::before { opacity: 1; }
 }
-.service-card:active { transform: scale(.98); } /* retour au toucher sur mobile */
 
 /* Bordure lumineuse qui suit la souris */
 .glow-card { position: relative; transition: transform .15s ease-out, box-shadow .3s ease; transform-style: preserve-3d; }

@@ -9,7 +9,10 @@
      1. Vidéo de fond (validée) : pause quand l'onglet est caché
   ------------------------------------------------------------------ */
   const video = $('#bgVideo video');
-  if (video) {
+  // Mode « économie de données » (Android/Chrome) : pas de vidéo de 2,7 Mo, l'image d'attente suffit
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  if (video && saveData) { video.removeAttribute('autoplay'); video.preload = 'none'; video.removeAttribute('src'); video.load(); }
+  else if (video) {
     if (reduceMotion) { video.removeAttribute('autoplay'); video.pause(); }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) video.pause(); else if (!reduceMotion) video.play().catch(() => {});
