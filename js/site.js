@@ -258,10 +258,9 @@
       }
       const d = new FormData(form);
       d.append('_subject', 'Demande de devis — ' + d.get('type') + ' — ' + d.get('nom'));
-      const labelEl = submitBtn.querySelector('.glow-label') || submitBtn; // le texte vit dans l'étiquette du bouton Glow
-      const label = labelEl.innerHTML;
+      const label = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      labelEl.innerHTML = '<span>Envoi en cours…</span>';
+      submitBtn.innerHTML = '<span>Envoi en cours…</span>';
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', body: d, headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error('Formspree ' + res.status);
@@ -272,7 +271,7 @@
         showStatus('L’envoi n’a pas abouti. Écrivez-nous directement à ' + CONTACT_EMAIL + '.', false);
       } finally {
         submitBtn.disabled = false;
-        labelEl.innerHTML = label;
+        submitBtn.innerHTML = label;
       }
     });
   }
