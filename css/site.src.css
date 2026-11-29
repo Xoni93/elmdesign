@@ -124,6 +124,7 @@ section[id] { scroll-margin-top: 96px; }
 .beam-panel { position: relative; isolation: isolate; }
 .beam-panel > .mk-beam-ring, .beam-panel > .mk-beam-glow {
   position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; background: var(--mk-beam-bg);
+  margin: 0 !important; /* les marges space-y du bloc parent décaleraient la comète */
 }
 .beam-panel > .mk-beam-ring {
   padding: 2px; z-index: 2;

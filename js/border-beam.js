@@ -49,8 +49,9 @@
     el.style.setProperty("--mk-beam-bg", gradient);
     var glow = document.createElement("div"); glow.className = "mk-beam-glow"; glow.setAttribute("aria-hidden", "true");
     var ring = document.createElement("div"); ring.className = "mk-beam-ring"; ring.setAttribute("aria-hidden", "true");
-    el.insertBefore(ring, el.firstChild);
-    el.insertBefore(glow, el.firstChild);
+    // À la fin du bloc : placés en premier, ils décaleraient le contenu des blocs en space-y (formulaire).
+    el.appendChild(glow);
+    el.appendChild(ring);
     var seed = i + 1;
     var p = { el: el, angle: ((seed * 137.508) % 360 + 360) % 360, speed: new Spring(IDLE, STIFFNESS, DAMPING), visible: true };
     el.style.setProperty("--mk-beam-a", p.angle.toFixed(2) + "deg");
