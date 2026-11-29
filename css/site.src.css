@@ -204,7 +204,7 @@ input[type=range]::-moz-range-track { height: 6px; background: rgba(255, 255, 25
 .belt:focus-within { outline: 2px solid #22D3EE; outline-offset: 6px; }
 
 /* À propos : logo doré HD */
-.about-logo { filter: drop-shadow(0 0 40px rgba(34, 211, 238, .22)); }
+.about-logo { filter: drop-shadow(-18px 0 40px rgba(139, 92, 246, .2)) drop-shadow(18px 0 40px rgba(34, 211, 238, .2)); }
 
 /* Mouvement réduit */
 @media (prefers-reduced-motion: reduce) {
