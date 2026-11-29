@@ -225,3 +225,6 @@ input[type=range]::-moz-range-track { height: 6px; background: rgba(255, 255, 25
 .legal li + li { margin-top: .35rem; }
 .legal a { color: #22D3EE; text-decoration: underline; text-underline-offset: 3px; }
 .legal strong { color: #e2e8f0; font-weight: 600; }
+
+/* Anti-spam : champ piège du formulaire, hors écran (pas display:none, que certains robots détectent) */
+.hp-field { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

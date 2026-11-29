@@ -249,6 +249,12 @@
       status.textContent = text;
       status.className = 'text-sm min-h-[1.25rem] ' + (ok ? 'text-emerald-400' : 'text-rose-400');
     };
+    // Anti-spam, sans cookie ni service tiers :
+    // 1) champ piège _gotcha (rempli = robot), 2) envoi trop rapide après l'arrivée sur la page,
+    // 3) message bourré de liens, 4) un seul envoi toutes les 30 secondes.
+    const loadedAt = Date.now();
+    let lastSentAt = 0;
+    const fakeSuccess = () => { showStatus('Merci ! Votre demande a bien été envoyée. Nous vous répondons rapidement.', true); form.reset(); };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.checkValidity()) {
@@ -257,6 +263,10 @@
         return;
       }
       const d = new FormData(form);
+      if ((d.get('_gotcha') || '').trim() !== '' || Date.now() - loadedAt < 3000) { fakeSuccess(); return; } // robot : on ne dit rien, on n'envoie rien
+      const links = ((d.get('message') || '').match(/https?:\/\/|www\./gi) || []).length;
+      if (links > 2) { showStatus('Merci de limiter les liens dans votre message (2 maximum).', false); return; }
+      if (Date.now() - lastSentAt < 30000) { showStatus('Votre demande vient d’être envoyée. Merci de patienter quelques secondes avant un nouvel envoi.', false); return; }
       d.append('_subject', 'Demande de devis — ' + d.get('type') + ' — ' + d.get('nom'));
       const label = submitBtn.innerHTML;
       submitBtn.disabled = true;
@@ -264,6 +274,7 @@
       try {
         const res = await fetch(FORM_ENDPOINT, { method: 'POST', body: d, headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error('Formspree ' + res.status);
+        lastSentAt = Date.now();
         showStatus('Merci ! Votre demande a bien été envoyée. Nous vous répondons rapidement.', true);
         showToast('Merci ' + (d.get('nom') || '') + ' !', 'Votre demande a bien été envoyée.');
         form.reset();
