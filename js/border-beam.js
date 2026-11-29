@@ -1,5 +1,5 @@
 /* Border Beam — deux comètes qui tournent sur le contour des cartes de services et des blocs
-   marqués data-beam (simulateur, valeurs « À propos », formulaire et coordonnées de contact).
+   marqués data-beam (fenêtre de code de l'accueil, simulateur, valeurs « À propos », formulaire et coordonnées de contact).
    Portage sans React du composant « Border Beam Panel » de Motiq (https://motiq.dev, licence MIT) :
    même dégradé conique en comète, même ressort sur la VITESSE (k=30, d=11), même vitesses
    (42°/s au repos, 240°/s au survol), même angle de départ déterministe et même pause hors écran.
