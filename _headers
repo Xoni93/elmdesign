@@ -10,3 +10,7 @@ https://:version.:project.pages.dev/*
 # Images et vidéo : mises en cache 7 jours par les navigateurs (site plus rapide)
 /assets/*
   Cache-Control: public, max-age=604800
+
+# Polices : fichiers qui ne changent jamais
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -10,7 +10,7 @@ le fichier change, donc le navigateur télécharge toujours la bonne version.
 import hashlib, pathlib, re
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "404.html"]
+PAGES = ["index.html", "404.html", "mentions-legales.html", "confidentialite.html"]
 MOTIFS = [
     re.compile(r'((?:href|src|poster)="/?)((?:css|js|assets)/[^"?#]+)(\?v=[0-9a-f]+)?(")'),
     re.compile(r'(url\()((?:assets)/[^)?#]+)(\?v=[0-9a-f]+)?(\))'),  # styles intégrés (écran de chargement)

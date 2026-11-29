@@ -3,7 +3,7 @@
    Pour la régénérer après une modification :
    npx tailwindcss@3 -c tailwind.config.js -i css/site.src.css -o css/site.css --minify */
 module.exports = {
-  content: ['./index.html', './404.html', './js/**/*.js'],
+  content: ['./index.html', './404.html', './mentions-legales.html', './confidentialite.html', './js/**/*.js'],
   darkMode: 'class',
   future: { hoverOnlyWhenSupported: true }, // pas de survol « collé » au toucher sur mobile
   theme: {
