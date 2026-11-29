@@ -1,4 +1,5 @@
-/* Border Beam — deux comètes qui tournent sur le contour des cartes de services.
+/* Border Beam — deux comètes qui tournent sur le contour des cartes de services et des blocs
+   marqués data-beam (simulateur, valeurs « À propos », formulaire et coordonnées de contact).
    Portage sans React du composant « Border Beam Panel » de Motiq (https://motiq.dev, licence MIT) :
    même dégradé conique en comète, même ressort sur la VITESSE (k=30, d=11), même vitesses
    (42°/s au repos, 240°/s au survol), même angle de départ déterministe et même pause hors écran.
@@ -43,7 +44,7 @@
   var gradient = ringGradient();
   var panels = [];
 
-  document.querySelectorAll(".service-card").forEach(function (el, i) {
+  document.querySelectorAll(".service-card, [data-beam]").forEach(function (el, i) {
     el.classList.add("beam-panel");
     el.style.setProperty("--mk-beam-bg", gradient);
     var glow = document.createElement("div"); glow.className = "mk-beam-glow"; glow.setAttribute("aria-hidden", "true");

@@ -120,8 +120,8 @@ section[id] { scroll-margin-top: 96px; }
   .service-card:hover::before { opacity: 1; }
 }
 
-/* Border Beam (js/border-beam.js) : comètes violette et cyan sur le contour des cartes de services */
-.beam-panel { isolation: isolate; }
+/* Border Beam (js/border-beam.js) : comètes violette et cyan sur le contour des cartes et blocs */
+.beam-panel { position: relative; isolation: isolate; }
 .beam-panel > .mk-beam-ring, .beam-panel > .mk-beam-glow {
   position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; background: var(--mk-beam-bg);
 }
