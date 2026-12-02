@@ -163,12 +163,14 @@
   }
 
   /* ------------------------------------------------------------------
-     6. Apparition au défilement
+     6. Apparition au défilement + ligne de la méthode
   ------------------------------------------------------------------ */
+  const line = $('#process-line-bar');
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
       en.target.classList.add('active');
+      if (line && en.target.closest('#process-container')) line.style.width = '100%';
       io.unobserve(en.target);
     });
   }, { threshold: 0.15 });
