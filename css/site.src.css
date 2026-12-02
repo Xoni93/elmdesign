@@ -170,7 +170,6 @@ section[id] { scroll-margin-top: 96px; }
 .reveal.active { opacity: 1; transform: none; }
 
 .ambient-orb { position: absolute; border-radius: 50%; filter: blur(110px); z-index: 0; pointer-events: none; opacity: .35; }
-.process-line-progress { transition: width 1.2s cubic-bezier(.22, 1, .36, 1); }
 
 /* Curseur de délai */
 input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 36px; touch-action: pan-y; } /* zone de toucher plus haute ; le défilement vertical reste possible */
@@ -228,3 +227,52 @@ input[type=range]::-moz-range-track { height: 6px; background: rgba(255, 255, 25
 
 /* Anti-spam : champ piège du formulaire, hors écran (pas display:none, que certains robots détectent) */
 .hp-field { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* ------------------------------------------------------------------
+   Prism Spectrum List : section « Notre méthode »
+------------------------------------------------------------------ */
+.prism-list { --gutter: 7rem; --ease: cubic-bezier(.23, 1, .32, 1); position: relative; max-width: 52rem; margin: 0 auto; padding: 4.5rem 0 0 var(--gutter); }
+@media (max-width: 639px) { .prism-list { --gutter: 3.25rem; padding-top: 4rem; } }
+.prism-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.prism-rows { display: grid; gap: 1.25rem; position: relative; }
+.prism-row { position: relative; }
+.prism-dot { position: absolute; left: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: #080A12; border: 2px solid rgba(255, 255, 255, .18); z-index: 2; transition: border-color .4s, box-shadow .4s, background .4s; }
+.prism-card { display: flex; gap: 1.25rem; align-items: flex-start; margin-left: 1.25rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: border-color .5s, background .5s, transform .6s var(--ease), opacity .6s var(--ease); }
+@media (max-width: 639px) { .prism-card { gap: .9rem; padding: 1rem 1.1rem; margin-left: 1rem; } }
+.prism-idx { flex: none; font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; font-size: 1.5rem; line-height: 1.75rem; color: rgba(255, 255, 255, .25); transition: color .5s, text-shadow .5s; }
+@media (max-width: 639px) { .prism-idx { font-size: 1.15rem; } }
+
+/* Traits du SVG (couleurs portées par --c sur chaque ligne) */
+.prism-beam { stroke: url(#prism-beam-grad); stroke-width: 2; fill: none; stroke-linecap: round; }
+.prism-shape { fill: rgba(139, 92, 246, .12); stroke: url(#prism-shape-grad); stroke-width: 1.5; stroke-linejoin: round; transition: fill .5s; }
+.prism-track { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.prism-pulse { fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: .07 1.2; stroke-dashoffset: .07; opacity: 0; }
+
+/* État initial (seulement si le JS a pris la main) puis allumage en cascade */
+.prism-ready .prism-beam, .prism-ready .prism-track { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.prism-ready .prism-shape { opacity: 0; transform: scale(.85); transform-box: fill-box; transform-origin: center; transition: opacity .4s, transform .5s var(--ease), fill .5s; }
+.prism-ready .prism-card { opacity: .45; transform: translateX(10px); }
+.prism-on .prism-beam { stroke-dashoffset: 0; transition: stroke-dashoffset .55s cubic-bezier(.4, 0, .2, 1); }
+.prism-on .prism-shape { opacity: 1; transform: none; transition-delay: .45s; }
+.prism-on .prism-track { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.4, 0, .2, 1); transition-delay: calc(.6s + var(--i) * .18s); }
+.prism-on .prism-row .prism-card { opacity: 1; transform: none; border-color: color-mix(in srgb, var(--c) 28%, transparent); transition-delay: calc(1.5s + var(--i) * .18s); }
+.prism-on .prism-row .prism-idx { color: var(--c); text-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); transition-delay: calc(1.5s + var(--i) * .18s); }
+.prism-on .prism-row .prism-dot { border-color: var(--c); background: color-mix(in srgb, var(--c) 30%, #080A12); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 15%, transparent), 0 0 16px var(--c); transition-delay: calc(1.5s + var(--i) * .18s); }
+
+/* Impulsion lumineuse qui parcourt chaque ligne en boucle (en pause hors écran) */
+.prism-on .prism-pulse { opacity: 1; animation: prism-flow 3.6s linear infinite; animation-delay: calc(2.2s + var(--i) * .45s); animation-play-state: paused; }
+.prism-visible .prism-pulse { animation-play-state: running; }
+@keyframes prism-flow { from { stroke-dashoffset: .07; } to { stroke-dashoffset: -1.13; } }
+
+/* Survol (souris) : la ligne de l'étape s'intensifie */
+@media (hover: hover) and (pointer: fine) {
+  .prism-row:hover .prism-card { background: rgba(255, 255, 255, .055); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+}
+.prism-list[data-hover] .prism-track { opacity: .3; transition: opacity .3s, stroke-dashoffset .9s; }
+.prism-list[data-hover] .prism-track.is-hot { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-ready .prism-beam, .prism-ready .prism-track { stroke-dashoffset: 0; }
+  .prism-ready .prism-shape, .prism-ready .prism-card { opacity: 1; transform: none; }
+  .prism-pulse { display: none; }
+}
