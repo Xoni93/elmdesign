@@ -96,6 +96,7 @@ section[id] { scroll-margin-top: 96px; }
   /* Simulateur */
   .sim-type-btn { @apply p-4 rounded-2xl border border-white/10 bg-white/[0.03] text-left transition-all flex flex-col gap-2 font-bold text-white text-sm; }
   .sim-type-btn i { @apply text-xl; }
+  @media (max-width: 359px) { .sim-type-btn { padding: .75rem; font-size: 13px; } } /* petits écrans : « E-commerce » tient sur une ligne */
   .sim-type-btn.is-active { @apply border-cyan-400 bg-cyan-500/15; }
   .sim-feature { @apply flex items-center gap-3 p-3.5 rounded-xl border border-white/10 bg-white/[0.02] cursor-pointer transition-all text-sm font-medium text-slate-200; }
   .sim-feature input { @apply w-4 h-4 accent-cyan-400 rounded shrink-0; }
