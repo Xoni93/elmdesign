@@ -42,6 +42,13 @@
 
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var lite = matchMedia("(hover: none), (max-width: 1023px)").matches;
+  // Taille du carré qui tourne = diagonale du bloc (pour couvrir tout le contour)
+  var sizeObs = new ResizeObserver(function (entries) {
+    entries.forEach(function (en) {
+      var r = en.target.getBoundingClientRect();
+      en.target.style.setProperty("--mk-beam-d", Math.ceil(Math.hypot(r.width, r.height) + 8) + "px");
+    });
+  });
   var gradient = ringGradient();
   var panels = [];
 
@@ -56,7 +63,18 @@
     var seed = i + 1;
     var p = { el: el, angle: ((seed * 137.508) % 360 + 360) % 360, speed: new Spring(IDLE, STIFFNESS, DAMPING), visible: true };
     el.style.setProperty("--mk-beam-a", p.angle.toFixed(2) + "deg");
-    if (reduce || lite) { el.style.setProperty("--mk-beam-a", (lite && !reduce ? p.angle : PARKED_ANGLE) + "deg"); return; } // mobile : comètes figées (aucune boucle)
+    if (reduce) { el.style.setProperty("--mk-beam-a", PARKED_ANGLE + "deg"); return; }
+    if (lite) {
+      // Mobile / tablette : la comète tourne par une rotation CSS (gérée par la carte graphique, sans
+      // aucun calcul JavaScript ni repeint à chaque image). Le dégradé est posé sur un carré qui tourne
+      // à l'intérieur de l'anneau masqué : visuellement identique, mais bien plus léger.
+      el.classList.add("beam-css");
+      var spin = document.createElement("div"); spin.className = "mk-beam-spin";
+      spin.style.animationDelay = (-(p.angle / IDLE)).toFixed(2) + "s";
+      ring.appendChild(spin);
+      sizeObs.observe(el);
+      return;
+    }
     var surge = function () { p.speed.target = HOVER; };
     var settle = function () { p.speed.target = IDLE; };
     el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") surge(); });
@@ -65,7 +83,7 @@
     el.addEventListener("focusout", settle);
     panels.push(p);
   });
-  if (reduce || lite || !panels.length) return;
+  if (reduce || !panels.length) return;
 
   // Une seule boucle pour toutes les cartes ; chaque carte se met en pause hors écran.
   var io = new IntersectionObserver(function (entries) {
@@ -80,8 +98,6 @@
   function frame(now) {
     raf = 0;
     if (document.hidden) { last = 0; return; }
-    // Mobile / tablette : 30 mises à jour par seconde suffisent (moins de repeints pendant le défilement)
-    if (lite && last && now - last < 31) { raf = requestAnimationFrame(frame); return; }
     var dt = last ? Math.min(Math.max((now - last) / 1000, 0), 0.05) : 0;
     last = now;
     var any = false;

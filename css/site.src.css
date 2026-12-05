@@ -253,11 +253,20 @@ input[type=range]::-moz-range-track { height: 6px; background: rgba(255, 255, 25
   .step-num { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 12, 20, .96); }
   .beam-panel > .mk-beam-glow { display: none; }
-  .ambient-orb { animation: none; filter: none; background: radial-gradient(closest-side, currentColor, transparent) !important; opacity: .4; } /* halo dessiné par un dégradé : plus aucun flou à calculer */
-  .ambient-orb.bg-purple-600 { color: #9333EA; } .ambient-orb.bg-cyan-600 { color: #0891B2; } .ambient-orb.bg-indigo-700 { color: #4338CA; }
-  .animate-float { animation: none; }
+  /* Comètes en rotation CSS (voir js/border-beam.js) */
+  .beam-css > .mk-beam-ring { background: none; overflow: hidden; }
+  .mk-beam-spin {
+    position: absolute; left: 50%; top: 50%; width: var(--mk-beam-d, 200%); height: var(--mk-beam-d, 200%);
+    transform: translate(-50%, -50%); --mk-beam-a: 0deg; background: var(--mk-beam-bg);
+    animation: mk-beam-spin 8.57s linear infinite; will-change: transform; /* 42°/s, comme sur ordinateur */
+  }
+  /* Halos d'ambiance et carte de code : animations confiées à la carte graphique */
+  .ambient-orb { will-change: opacity; }
+  .animate-float { will-change: transform; }
   .dr-lite .dr-bloom { display: none; }
 }
+
+@keyframes mk-beam-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 
 /* Défilement natif fluide vers les ancres quand Lenis n'est pas chargé (mobile) */
 @media (prefers-reduced-motion: no-preference) { html:not(.lenis) { scroll-behavior: smooth; } }

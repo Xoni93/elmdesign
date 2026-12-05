@@ -540,7 +540,8 @@ const lz = {
    - clic : ouverture du projet dans un nouvel onglet ;
    - contour 3D noir (tranche, liseré biseauté, reflet) autour de chaque carte. */
 const TEMPLATE = lz;
-const DPR_CAP = matchMedia("(hover: none), (max-width: 1023px)").matches ? 1.5 : 2; // mobile : moins de pixels à redessiner
+const LITE = matchMedia("(hover: none), (max-width: 1023px)").matches;
+const DPR_CAP = LITE ? 1.5 : 2; // mobile : moins de pixels à redessiner
 const LOOP_SECONDS = 20.0;
 const PARAMS = {"cornerRadius":3,"padding":6,"shadowEnabled":false,"direction":"horizontal","sideScale":1,"gap":15,"cardAspect":"auto","backgroundType":"color","background":"rgba(0,0,0,0)"};
 const ZOOM = 0.07;        // +7 % au survol
@@ -629,6 +630,18 @@ function cardRects(t, a, r, params, images) {
 
 function mount(container, canvas, images, links) {
   const ctx = canvas.getContext("2d");
+  // Mobile / tablette : les captures (1800 px) sont réduites UNE fois à la taille d'affichage.
+  // Sinon le téléphone redimensionne deux grandes images à chaque image de l'animation.
+  if (LITE) {
+    const maxW = Math.ceil(container.clientWidth * DPR_CAP * 0.9);
+    images = images.map((im) => {
+      if (!im || im.width <= maxW) return im;
+      const c = document.createElement("canvas");
+      c.width = maxW; c.height = Math.round(im.height * maxW / im.width);
+      const g2 = c.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(im, 0, 0, c.width, c.height);
+      return c;
+    });
+  }
   // Une version transparente de chaque image : le moteur « dessine » la carte zoomée
   // à vide, et on la redessine nous-mêmes par-dessus, agrandie (pas de double opacité).
   const blanks = images.map((im) => {
@@ -702,8 +715,12 @@ function mount(container, canvas, images, links) {
 
   if (reduce) { draw(); return; }
   let visible = true, running = false;
+  // Mobile : 30 images/s (défilement lent, l'œil ne voit pas la différence) et pause pendant que le doigt fait défiler la page
+  let scrolling = false, scrollTimer = 0;
+  if (LITE) addEventListener("scroll", () => { scrolling = true; clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { scrolling = false; }, 160); }, { passive: true });
   const tick = (now) => {
     if (!visible) { running = false; return; }
+    if (LITE && (scrolling || now - last < 31)) { if (scrolling) last = now; requestAnimationFrame(tick); return; }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (hovered < 0) t = (t + dt / LOOP_SECONDS) % 1;

@@ -90,7 +90,7 @@ const WAVE_1 = makeWave(620, 1.9, 0.27, 2.1, 13);
 const WAVE_2 = makeWave(900, 3.4, 0.35, 4.2, 10);
 
 
-interface DataRainProps { still?: boolean; maxDpr?: number; fps?: number; bloom?: boolean; count?: number; flowSpeed?: number; obstacleRadius?: number; autopilot?: boolean; palette?: {calm:string; mid:string; hot:string} }
+interface DataRainProps { pauseOnScroll?: boolean; still?: boolean; maxDpr?: number; fps?: number; bloom?: boolean; count?: number; flowSpeed?: number; obstacleRadius?: number; autopilot?: boolean; palette?: {calm:string; mid:string; hot:string} }
 interface EngineApi { refresh: () => void }
 
 function mountDataRain(root: HTMLElement, props: DataRainProps): void {
@@ -189,6 +189,15 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
 
     /* loop */
     let raf = 0;
+    let scrolling = false;
+    let scrollTimer = 0;
+    if (props.pauseOnScroll) {
+      window.addEventListener("scroll", () => {
+        scrolling = true;
+        clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => { scrolling = false; }, 160);
+      }, { passive: true });
+    }
     let last = 0;
     let acc = 0;
     let frameEma = 16.7;
@@ -729,6 +738,8 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
       if (disposed) return;
       // mobile : 30 images/s suffisent pour une pluie fine, et divisent par deux le travail de dessin
       if (props.fps && now - last < 1000 / props.fps - 2) { raf = requestAnimationFrame(frame); return; }
+      // mobile : la pluie se fige pendant que le doigt fait défiler la page (le défilement reste prioritaire)
+      if (props.pauseOnScroll && scrolling) { last = now; raf = requestAnimationFrame(frame); return; }
       const dtRaw = Math.max(0, now - last);
       last = now;
       acc += Math.min(0.05, dtRaw / 1000);
@@ -854,5 +865,5 @@ const el = document.getElementById('dataRain');
 if (el) {
   const coarse = matchMedia('(hover: none), (pointer: coarse), (max-width: 1023px)').matches;
   if (coarse) el.classList.add('dr-lite');
-  mountDataRain(el, { still: coarse, maxDpr: coarse ? 1.5 : 2, fps: coarse ? 30 : undefined, bloom: !coarse, count: coarse ? Math.round(Math.min(700, (innerWidth * innerHeight) / 520)) : undefined, flowSpeed: 1, obstacleRadius: coarse ? 48 : 64, autopilot: true });
+  mountDataRain(el, { pauseOnScroll: coarse, maxDpr: coarse ? 1.25 : 2, fps: coarse ? 30 : undefined, bloom: !coarse, count: coarse ? Math.round(Math.min(550, (innerWidth * innerHeight) / 600)) : undefined, flowSpeed: 1, obstacleRadius: coarse ? 48 : 64, autopilot: true });
 }
