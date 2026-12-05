@@ -90,7 +90,7 @@ const WAVE_1 = makeWave(620, 1.9, 0.27, 2.1, 13);
 const WAVE_2 = makeWave(900, 3.4, 0.35, 4.2, 10);
 
 
-interface DataRainProps { maxDpr?: number; count?: number; flowSpeed?: number; obstacleRadius?: number; autopilot?: boolean; palette?: {calm:string; mid:string; hot:string} }
+interface DataRainProps { maxDpr?: number; fps?: number; bloom?: boolean; count?: number; flowSpeed?: number; obstacleRadius?: number; autopilot?: boolean; palette?: {calm:string; mid:string; hot:string} }
 interface EngineApi { refresh: () => void }
 
 function mountDataRain(root: HTMLElement, props: DataRainProps): void {
@@ -633,8 +633,10 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
       }
 
       /* bloom: quarter-res copy, blurred by CSS */
-      bctx.clearRect(0, 0, bw, bh);
-      bctx.drawImage(main, 0, 0, bw, bh);
+      if (props.bloom !== false) {
+        bctx.clearRect(0, 0, bw, bh);
+        bctx.drawImage(main, 0, 0, bw, bh);
+      }
     };
 
     /* ─────────────── lifecycle helpers ─────────────── */
@@ -722,6 +724,8 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
 
     const frame = (now: number): void => {
       if (disposed) return;
+      // mobile : 30 images/s suffisent pour une pluie fine, et divisent par deux le travail de dessin
+      if (props.fps && now - last < 1000 / props.fps - 2) { raf = requestAnimationFrame(frame); return; }
       const dtRaw = Math.max(0, now - last);
       last = now;
       acc += Math.min(0.05, dtRaw / 1000);
@@ -742,10 +746,10 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
         frameEma += (dtRaw - frameEma) * 0.05;
         workEma += (work - workEma) * 0.05;
       }
-      if (frameEma > 20) {
+      if (frameEma > (props.fps ? 1000 / props.fps + 5 : 20)) {
         slowFrames++;
         fastFrames = 0;
-      } else if (frameEma < 18.5 && workEma < 12) {
+      } else if (frameEma < (props.fps ? 1000 / props.fps + 2 : 18.5) && workEma < 12) {
         fastFrames++;
         slowFrames = 0;
       } else {
@@ -846,5 +850,6 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
 const el = document.getElementById('dataRain');
 if (el) {
   const coarse = matchMedia('(hover: none), (pointer: coarse)').matches;
-  mountDataRain(el, { maxDpr: coarse ? 1.5 : 2, count: coarse ? Math.round(Math.min(1100, (innerWidth * innerHeight) / 420)) : undefined, flowSpeed: 1, obstacleRadius: coarse ? 48 : 64, autopilot: true });
+  if (coarse) el.classList.add('dr-lite');
+  mountDataRain(el, { maxDpr: coarse ? 1.5 : 2, fps: coarse ? 30 : undefined, bloom: !coarse, count: coarse ? Math.round(Math.min(700, (innerWidth * innerHeight) / 520)) : undefined, flowSpeed: 1, obstacleRadius: coarse ? 48 : 64, autopilot: true });
 }

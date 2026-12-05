@@ -41,6 +41,7 @@
   };
 
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lite = matchMedia("(hover: none), (max-width: 1023px)").matches;
   var gradient = ringGradient();
   var panels = [];
 
@@ -79,6 +80,8 @@
   function frame(now) {
     raf = 0;
     if (document.hidden) { last = 0; return; }
+    // Mobile / tablette : 30 mises à jour par seconde suffisent (moins de repeints pendant le défilement)
+    if (lite && last && now - last < 31) { raf = requestAnimationFrame(frame); return; }
     var dt = last ? Math.min(Math.max((now - last) / 1000, 0), 0.05) : 0;
     last = now;
     var any = false;

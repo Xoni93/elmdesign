@@ -243,11 +243,16 @@ input[type=range]::-moz-range-track { height: 6px; background: rgba(255, 255, 25
 /* Anti-spam : champ piège du formulaire, hors écran (pas display:none, que certains robots détectent) */
 .hp-field { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
-/* Grands panneaux en verre (simulateur, formulaire) sur mobile et tablette :
-   iOS (Safari et Chrome, surtout les iPhone plus anciens) n'arrive pas à dessiner un flou d'arrière-plan
-   sur un élément aussi haut et laisse des rectangles vides. On remplace le flou par un fond plein
-   presque identique, et on retire la lueur floutée des comètes (l'anneau lumineux reste). */
+/* ---------- Mobile et tablette : version allégée pour un rendu fluide ----------
+   Le fond est animé : chaque effet de verre flouté devrait être recalculé à chaque image, ce qui
+   ralentit fortement les téléphones (et, sur iOS, laisse des rectangles vides sur les grands panneaux).
+   On remplace le flou par un fond plein presque identique, on retire les lueurs floutées des comètes
+   (l'anneau lumineux reste) et on fige les halos d'ambiance. */
 @media (hover: none), (max-width: 1023px) {
-  .glass-lite { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 15, 25, .88); }
-  .glass-lite > .mk-beam-glow { display: none; }
+  .glass, .glass-lite { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 15, 25, .86); }
+  .step-num { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 12, 20, .96); }
+  .beam-panel > .mk-beam-glow { display: none; }
+  .ambient-orb { animation: none; filter: blur(80px); }
+  .dr-lite .dr-bloom { display: none; }
 }
