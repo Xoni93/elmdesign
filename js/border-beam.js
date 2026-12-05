@@ -56,7 +56,7 @@
     var seed = i + 1;
     var p = { el: el, angle: ((seed * 137.508) % 360 + 360) % 360, speed: new Spring(IDLE, STIFFNESS, DAMPING), visible: true };
     el.style.setProperty("--mk-beam-a", p.angle.toFixed(2) + "deg");
-    if (reduce) { el.style.setProperty("--mk-beam-a", PARKED_ANGLE + "deg"); return; }
+    if (reduce || lite) { el.style.setProperty("--mk-beam-a", (lite && !reduce ? p.angle : PARKED_ANGLE) + "deg"); return; } // mobile : comètes figées (aucune boucle)
     var surge = function () { p.speed.target = HOVER; };
     var settle = function () { p.speed.target = IDLE; };
     el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") surge(); });
@@ -65,7 +65,7 @@
     el.addEventListener("focusout", settle);
     panels.push(p);
   });
-  if (reduce || !panels.length) return;
+  if (reduce || lite || !panels.length) return;
 
   // Une seule boucle pour toutes les cartes ; chaque carte se met en pause hors écran.
   var io = new IntersectionObserver(function (entries) {

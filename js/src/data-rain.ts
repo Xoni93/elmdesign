@@ -90,7 +90,7 @@ const WAVE_1 = makeWave(620, 1.9, 0.27, 2.1, 13);
 const WAVE_2 = makeWave(900, 3.4, 0.35, 4.2, 10);
 
 
-interface DataRainProps { maxDpr?: number; fps?: number; bloom?: boolean; count?: number; flowSpeed?: number; obstacleRadius?: number; autopilot?: boolean; palette?: {calm:string; mid:string; hot:string} }
+interface DataRainProps { still?: boolean; maxDpr?: number; fps?: number; bloom?: boolean; count?: number; flowSpeed?: number; obstacleRadius?: number; autopilot?: boolean; palette?: {calm:string; mid:string; hot:string} }
 interface EngineApi { refresh: () => void }
 
 function mountDataRain(root: HTMLElement, props: DataRainProps): void {
@@ -103,9 +103,11 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
     const bctx = bloom.getContext("2d");
     if (!ctx || !bctx) return undefined;
 
+    // Mobile/tablette (props.still) : une seule image fixe, calculée une fois, puis plus aucune animation
     const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      !!props.still ||
+      (typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const rand = mulberry32(7);
 
     let disposed = false;
@@ -662,6 +664,7 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
       vcy = 0;
       influence = 1;
       prevSrc = 2;
+      if (props.still) { pointerActive = false; influence = 0; prevSrc = 0; } // mobile : pluie fixe sans « trou » de curseur
       aCount = 0;
       pAlive.fill(0);
       presim(3);
@@ -849,7 +852,7 @@ function mountDataRain(root: HTMLElement, props: DataRainProps): void {
 
 const el = document.getElementById('dataRain');
 if (el) {
-  const coarse = matchMedia('(hover: none), (pointer: coarse)').matches;
+  const coarse = matchMedia('(hover: none), (pointer: coarse), (max-width: 1023px)').matches;
   if (coarse) el.classList.add('dr-lite');
-  mountDataRain(el, { maxDpr: coarse ? 1.5 : 2, fps: coarse ? 30 : undefined, bloom: !coarse, count: coarse ? Math.round(Math.min(700, (innerWidth * innerHeight) / 520)) : undefined, flowSpeed: 1, obstacleRadius: coarse ? 48 : 64, autopilot: true });
+  mountDataRain(el, { still: coarse, maxDpr: coarse ? 1.5 : 2, fps: coarse ? 30 : undefined, bloom: !coarse, count: coarse ? Math.round(Math.min(700, (innerWidth * innerHeight) / 520)) : undefined, flowSpeed: 1, obstacleRadius: coarse ? 48 : 64, autopilot: true });
 }

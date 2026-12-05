@@ -253,6 +253,11 @@ input[type=range]::-moz-range-track { height: 6px; background: rgba(255, 255, 25
   .step-num { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 12, 20, .96); }
   .beam-panel > .mk-beam-glow { display: none; }
-  .ambient-orb { animation: none; filter: blur(80px); }
+  .ambient-orb { animation: none; filter: none; background: radial-gradient(closest-side, currentColor, transparent) !important; opacity: .4; } /* halo dessiné par un dégradé : plus aucun flou à calculer */
+  .ambient-orb.bg-purple-600 { color: #9333EA; } .ambient-orb.bg-cyan-600 { color: #0891B2; } .ambient-orb.bg-indigo-700 { color: #4338CA; }
+  .animate-float { animation: none; }
   .dr-lite .dr-bloom { display: none; }
 }
+
+/* Défilement natif fluide vers les ancres quand Lenis n'est pas chargé (mobile) */
+@media (prefers-reduced-motion: no-preference) { html:not(.lenis) { scroll-behavior: smooth; } }

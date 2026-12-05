@@ -540,7 +540,7 @@ const lz = {
    - clic : ouverture du projet dans un nouvel onglet ;
    - contour 3D noir (tranche, liseré biseauté, reflet) autour de chaque carte. */
 const TEMPLATE = lz;
-const DPR_CAP = 2;
+const DPR_CAP = matchMedia("(hover: none), (max-width: 1023px)").matches ? 1.5 : 2; // mobile : moins de pixels à redessiner
 const LOOP_SECONDS = 20.0;
 const PARAMS = {"cornerRadius":3,"padding":6,"shadowEnabled":false,"direction":"horizontal","sideScale":1,"gap":15,"cardAspect":"auto","backgroundType":"color","background":"rgba(0,0,0,0)"};
 const ZOOM = 0.07;        // +7 % au survol
