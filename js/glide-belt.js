@@ -737,14 +737,18 @@ function mount(container, canvas, images, links) {
   start();
 }
 
-/* 4 emplacements (nombre pair) : Sketch Twist et TournoiPro alternent toujours, jamais deux fois la même carte de suite */
+/* Une carte par image (5 vues de Sketch Twist + TournoiPro). Avec 1 ou 2 images seulement,
+   4 emplacements pour qu'elles alternent sans jamais se suivre. */
 const stage = document.querySelector(".belt");
 if (stage) {
   const canvas = stage.querySelector("canvas");
   const srcs = (stage.dataset.images || "").split(",").map((s) => s.trim()).filter(Boolean);
   const links = (stage.dataset.links || "").split(",").map((s) => s.trim()).filter(Boolean);
   Promise.all(srcs.map((s) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(undefined); im.src = s; })))
-    .then((loaded) => mount(stage, canvas,
-      Array.from({ length: 4 }, (_, i) => loaded[i % loaded.length]),
-      Array.from({ length: 4 }, (_, i) => links[i % links.length])));
+    .then((loaded) => {
+      const n = loaded.length >= 3 ? loaded.length : 4;
+      mount(stage, canvas,
+        Array.from({ length: n }, (_, i) => loaded[i % loaded.length]),
+        Array.from({ length: n }, (_, i) => links[i % links.length]));
+    });
 }
