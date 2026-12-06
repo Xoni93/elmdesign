@@ -14,6 +14,8 @@ PAGES = ["index.html", "404.html", "mentions-legales.html", "confidentialite.htm
 MOTIFS = [
     re.compile(r'((?:href|src|poster)="/?)((?:css|js|assets)/[^"?#]+)(\?v=[0-9a-f]+)?(")'),
     re.compile(r'(url\()((?:assets)/[^)?#]+)(\?v=[0-9a-f]+)?(\))'),  # styles intégrés (écran de chargement)
+    # listes d'images de la bande des réalisations : data-images="a.webp, b.webp"
+    re.compile(r'((?:^|(?<=data-images=")|(?<=, ))\s*)(assets/[^",?#]+)(\?v=[0-9a-f]+)?((?=,|"))'),
 ]
 
 def empreinte(chemin):
