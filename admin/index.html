@@ -62,7 +62,7 @@
     textarea { min-height: 70px; resize: vertical; }
     .editor { display: grid; gap: 20px; }
     .lines { display: grid; gap: 10px; }
-    .line { display: grid; grid-template-columns: 1fr 80px 90px 110px 120px 100px 40px; gap: 8px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #0B0E1A; }
+    .line { display: grid; grid-template-columns: 1fr 80px 104px 110px 120px 100px 40px; gap: 8px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #0B0E1A; }
     .line .tot { font-family: "JetBrains Mono", monospace; font-weight: 700; padding: 10px 0; text-align: right; }
     @media (max-width: 800px) { .line { grid-template-columns: 1fr 1fr; } .line .desc { grid-column: 1 / -1; } }
     .totalbar { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: flex-end; align-items: baseline; font-family: "JetBrains Mono", monospace; }
@@ -221,6 +221,13 @@
       aboDebut: "à la mise en ligne du site",
       aboResiliation: "Sans engagement de durée : résiliable à tout moment par simple e-mail, avec effet à la fin du mois en cours. Tout mois commencé est dû.",
     };
+    // Catalogue des prestations = celles du simulateur du site (lu en direct sur la page d'accueil,
+    // avec cette liste en secours si la page n'est pas accessible).
+    let CATALOGUE = {
+      "Type de projet": ["Site vitrine", "E-commerce", "Application mobile", "Refonte de site"],
+      "Fonctionnalités": ["Design sur mesure", "Espace membre / connexion", "Paiement en ligne", "Référencement (SEO)", "Site multilingue", "Maintenance & suivi"],
+    };
+    const MENSUEL_AUTO = /maintenance/i; // ces prestations passent automatiquement en « Par mois »
     const KEY = "elm-devis-v1";
     const $ = (id) => document.getElementById(id);
     const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -290,10 +297,18 @@
     for (const [id, k] of Object.entries(FIELDS)) $(id).addEventListener("input", (e) => { if (!current) return; current[k] = e.target.value; touch(); });
     for (const [id, k] of Object.entries(CLIENT)) $(id).addEventListener("input", (e) => { if (!current) return; current.client[k] = e.target.value; touch(); });
 
+    const allItems = () => Object.values(CATALOGUE).flat();
+    const inCatalogue = (v) => allItems().includes(v);
+    function selectPrestation(l) {
+      const cur = l.desc;
+      const groups = Object.entries(CATALOGUE).map(([g, items]) => `<optgroup label="${esc(g)}">${items.map((it) => `<option${it === cur ? " selected" : ""}>${esc(it)}</option>`).join("")}</optgroup>`).join("");
+      const autre = l.autre || (cur && !inCatalogue(cur));
+      return `<select data-k="choix"><option value=""${!cur && !autre ? " selected" : ""} disabled>Choisir une prestation…</option>${groups}<option value="__autre"${autre ? " selected" : ""}>Autre (saisie libre)…</option></select>`;
+    }
     function renderLines() {
       $("lines").innerHTML = current.lignes.map((l, i) => `
         <div class="line" data-i="${i}">
-          <label class="desc">Prestation<input data-k="desc" value="${esc(l.desc)}" placeholder="Ex. : Design et maquettes"><textarea data-k="detail" rows="2" placeholder="Détail (facultatif)">${esc(l.detail)}</textarea></label>
+          <label class="desc">Prestation${selectPrestation(l)}${inCatalogue(l.desc) || (!l.desc && !l.autre) ? "" : `<input data-k="desc" value="${esc(l.desc)}" placeholder="Nom de la prestation">`}<textarea data-k="detail" rows="2" placeholder="Détail (facultatif)">${esc(l.detail)}</textarea></label>
           <label>Quantité<input data-k="qte" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(l.qte)}"></label>
           <label>Unité<input data-k="unite" value="${esc(l.unite)}" list="unites"></label>
           <label>Prix unitaire HT<input data-k="pu" type="number" min="0" step="10" inputmode="decimal" value="${esc(l.pu)}"></label>
@@ -304,7 +319,15 @@
     }
     $("lines").addEventListener("input", (e) => {
       const row = e.target.closest(".line"); const k = e.target.dataset.k; if (!row || !k) return;
-      const l = current.lignes[+row.dataset.i]; l[k] = e.target.value;
+      const l = current.lignes[+row.dataset.i];
+      if (k === "choix") {
+        const v = e.target.value;
+        if (v === "__autre") { l.desc = ""; l.autre = true; const i = +row.dataset.i; renderLines(); $("lines").children[i].querySelector('[data-k="desc"]').focus(); touch(); return; }
+        l.desc = v; l.autre = false;
+        if (MENSUEL_AUTO.test(v)) { l.freq = "mois"; l.unite = "mois"; } else if (l.unite === "mois" && l.freq === "mois") { l.freq = "unique"; l.unite = "forfait"; }
+        renderLines(); touch(); return;
+      }
+      l[k] = e.target.value;
       row.querySelector(".tot").textContent = eur.format(num(l.qte) * num(l.pu)) + (isMois(l) ? " /mois" : "");
       touch();
     });
@@ -433,6 +456,14 @@
     });
 
     fillForm(); renderAll();
+
+    // Lecture du simulateur sur la page d'accueil : la liste suit automatiquement le site
+    fetch("/", { cache: "no-store" }).then((r) => r.text()).then((html) => {
+      const page = new DOMParser().parseFromString(html, "text/html");
+      const types = [...page.querySelectorAll(".sim-type-btn[data-type]")].map((b) => b.dataset.type.trim()).filter(Boolean);
+      const feats = [...page.querySelectorAll("#sim-features input[data-name]")].map((i) => i.dataset.name.trim()).filter(Boolean);
+      if (types.length || feats.length) { CATALOGUE = { "Type de projet": types, "Fonctionnalités": feats }; if (current) renderLines(); }
+    }).catch(() => {});
   })();
   </script>
 </body>
