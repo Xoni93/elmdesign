@@ -188,12 +188,13 @@
         </div>
 
         <div class="actions">
-          <button class="btn btn-primary" id="btnPdf" type="button">Télécharger / imprimer en PDF</button>
+          <button class="btn btn-primary" id="btnDl" type="button">Télécharger le PDF</button>
+          <button class="btn" id="btnPdf" type="button">Imprimer</button>
           <button class="btn" id="btnDup" type="button">Dupliquer</button>
           <button class="btn" id="btnCopy" type="button">Copier pour la facture</button>
           <button class="btn btn-danger" id="btnDel" type="button">Supprimer</button>
         </div>
-        <p class="note" style="margin:0">Les modifications sont enregistrées automatiquement. Pour le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF ».</p>
+        <p class="note" style="margin:0">Les modifications sont enregistrées automatiquement. « Télécharger le PDF » enregistre directement le fichier ; « Imprimer » ouvre la fenêtre d'impression.</p>
       </div>
 
       <div class="preview-wrap"><div class="doc" id="doc"></div></div>
@@ -422,6 +423,33 @@
       if (!current) return;
       const prev = document.title; document.title = `Devis ${current.numero} - ${current.client.entreprise || "client"}`;
       window.print(); setTimeout(() => { document.title = prev; }, 500);
+    });
+    // Téléchargement direct du PDF (bibliothèques hébergées sur le site, chargées seulement au premier clic)
+    const loadScript = (src) => new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+    $("btnDl").addEventListener("click", async () => {
+      if (!current) return;
+      const btn = $("btnDl"), label = btn.textContent; btn.disabled = true; btn.textContent = "Création du PDF…";
+      try {
+        await loadScript("vendor/html2canvas.min.js"); await loadScript("vendor/jspdf.umd.min.js");
+        await document.fonts.ready;
+        const el = $("doc");
+        const canvas = await window.html2canvas(el, { scale: 3, backgroundColor: "#ffffff", useCORS: true, logging: false,
+          onclone: (d) => { const c = d.getElementById("doc"); c.style.boxShadow = "none"; c.style.margin = "0"; } });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+        const pagePx = Math.round(canvas.width * 297 / 210);
+        for (let y = 0, page = 0; y < canvas.height - pagePx * 0.01; y += pagePx, page++) {
+          const h = Math.min(pagePx, canvas.height - y);
+          const part = document.createElement("canvas"); part.width = canvas.width; part.height = h;
+          const g = part.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, part.width, h); g.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+          if (page) pdf.addPage();
+          pdf.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, h * 210 / canvas.width);
+        }
+        const nom = `Devis ${current.numero}${current.client.entreprise ? " - " + current.client.entreprise : ""}`.replace(/[\\/:*?"<>|]/g, "-");
+        pdf.save(nom + ".pdf");
+        toast("PDF téléchargé");
+      } catch (err) { console.error(err); toast("Le PDF n'a pas pu être créé : utilise « Imprimer » en attendant"); }
+      finally { btn.disabled = false; btn.textContent = label; }
     });
     $("btnCopy").addEventListener("click", async () => {
       if (!current) return;
