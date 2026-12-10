@@ -14,3 +14,9 @@ https://:version.:project.pages.dev/*
 # Polices : fichiers qui ne changent jamais
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Espace privé (devis) : jamais indexé ni gardé en cache
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer

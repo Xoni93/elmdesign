@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Espace privé · Devis | ELM Design</title>
+  <!-- Page privée : jamais indexée. L'accès est réservé par Cloudflare Access (code envoyé par e-mail). -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#05050A">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; font-display: swap; src: url(/fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2"); }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); }
+    :root {
+      --bg: #07080F; --panel: #0F1220; --panel-2: #151a2c; --line: rgba(255,255,255,.09); --text: #E5E7EB; --muted: #94A3B8;
+      --violet: #8B5CF6; --cyan: #22D3EE; --danger: #F87171; --ok: #34D399; --warn: #FBBF24;
+      --grad: linear-gradient(90deg, #8B5CF6, #22D3EE);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    input, select, textarea { font-size: 16px; } /* pas de zoom automatique sur iPhone */
+
+    /* ---------- Application ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px 20px; padding-top: max(12px, env(safe-area-inset-top)); background: rgba(7,8,15,.94); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand img { width: 34px; height: auto; }
+    .brand span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .pill { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(34,211,238,.3); color: var(--cyan); }
+    .spacer { flex: 1; }
+    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px; max-width: 1500px; margin: 0 auto; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 13px; font-family: "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; font-weight: 600; touch-action: manipulation; user-select: none; transition: transform .12s cubic-bezier(.23,1,.32,1), background .2s, border-color .2s; }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--grad); border: 0; color: #fff; }
+    .btn-danger { color: var(--danger); }
+    .btn-sm { min-height: 34px; padding: 0 10px; font-size: 13px; border-radius: 10px; }
+    @media (hover: hover) and (pointer: fine) { .btn:hover { border-color: rgba(139,92,246,.6); } .btn-primary:hover { filter: brightness(1.08); } }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    .list { display: grid; gap: 8px; max-height: 60vh; overflow: auto; overscroll-behavior: contain; }
+    .item { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+    .item.active { border-color: var(--violet); background: rgba(139,92,246,.1); }
+    .item b { font-size: 14px; }
+    .item small { color: var(--muted); font-size: 12px; }
+    .status { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 700; }
+    .s-brouillon { background: rgba(148,163,184,.15); color: #CBD5E1; }
+    .s-envoye { background: rgba(34,211,238,.15); color: var(--cyan); }
+    .s-accepte { background: rgba(52,211,153,.15); color: var(--ok); }
+    .s-refuse { background: rgba(248,113,113,.15); color: var(--danger); }
+    .empty { color: var(--muted); font-size: 14px; padding: 8px 2px; }
+
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 700px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+    .full { grid-column: 1 / -1; }
+    label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0A0D18; }
+    textarea { min-height: 70px; resize: vertical; }
+    .editor { display: grid; gap: 20px; }
+    .lines { display: grid; gap: 10px; }
+    .line { display: grid; grid-template-columns: 1fr 90px 100px 120px 110px 40px; gap: 8px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #0B0E1A; }
+    .line .tot { font-family: "JetBrains Mono", monospace; font-weight: 700; padding: 10px 0; text-align: right; }
+    @media (max-width: 800px) { .line { grid-template-columns: 1fr 1fr; } .line .desc { grid-column: 1 / -1; } }
+    .totalbar { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: flex-end; align-items: baseline; font-family: "JetBrains Mono", monospace; }
+    .totalbar strong { font-size: 22px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; background: #111827; border: 1px solid var(--line); padding: 12px 16px; border-radius: 12px; transition: opacity .25s, transform .25s cubic-bezier(.23,1,.32,1); pointer-events: none; z-index: 50; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+
+    /* ---------- Document imprimable (A4) ---------- */
+    .preview-wrap { overflow: auto; background: #1b1f30; border-radius: 18px; padding: 20px; border: 1px solid var(--line); }
+    .doc { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; color: #111827; padding: 16mm 15mm 14mm; font-size: 10pt; line-height: 1.45; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    .doc .band { position: absolute; left: 0; right: 0; top: 0; height: 5mm; background: linear-gradient(90deg, #8B5CF6, #22D3EE); }
+    .doc header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm; margin-top: 2mm; }
+    .doc .logo { width: 34mm; }
+    .doc .title { text-align: right; }
+    .doc .title h1 { margin: 0; font-size: 24pt; letter-spacing: -.01em; }
+    .doc .title .num { font-family: "JetBrains Mono", monospace; color: #6D28D9; font-weight: 700; }
+    .doc .meta { color: #4B5563; font-size: 9pt; margin-top: 2mm; }
+    .doc .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 9mm 0 7mm; }
+    .doc .party h3 { margin: 0 0 2mm; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: #6B7280; }
+    .doc .party .box { border: 1px solid #E5E7EB; border-radius: 3mm; padding: 4mm; min-height: 30mm; }
+    .doc .party .box b { font-size: 11pt; }
+    .doc .object { margin-bottom: 5mm; }
+    .doc table { width: 100%; border-collapse: collapse; }
+    .doc th { text-align: left; font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; color: #6B7280; border-bottom: 2px solid #111827; padding: 2mm 2mm; }
+    .doc td { border-bottom: 1px solid #E5E7EB; padding: 3mm 2mm; vertical-align: top; }
+    .doc td.n, .doc th.n { text-align: right; white-space: nowrap; font-family: "JetBrains Mono", monospace; font-size: 9pt; }
+    .doc .desc-sub { color: #6B7280; font-size: 9pt; white-space: pre-line; }
+    .doc .totals { margin-left: auto; width: 75mm; margin-top: 5mm; }
+    .doc .totals div { display: flex; justify-content: space-between; padding: 1.5mm 0; }
+    .doc .totals .grand { border-top: 2px solid #111827; margin-top: 1mm; padding-top: 2.5mm; font-weight: 800; font-size: 13pt; }
+    .doc .totals .grand span:last-child { color: #6D28D9; }
+    .doc .tva { text-align: right; font-size: 8.5pt; color: #4B5563; margin-top: 1mm; }
+    .doc .conditions { margin-top: 8mm; display: grid; grid-template-columns: 1.3fr 1fr; gap: 8mm; }
+    .doc .conditions h4 { margin: 0 0 2mm; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: #6B7280; }
+    .doc .conditions p { margin: 0 0 1.5mm; font-size: 9pt; }
+    .doc .sign { border: 1px dashed #A78BFA; border-radius: 3mm; padding: 4mm; min-height: 34mm; font-size: 9pt; color: #4B5563; }
+    .doc .sign b { color: #111827; }
+    .doc footer { position: absolute; left: 15mm; right: 15mm; bottom: 9mm; border-top: 1px solid #E5E7EB; padding-top: 3mm; font-size: 7.5pt; color: #6B7280; text-align: center; line-height: 1.5; }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .layout { display: block; padding: 0; }
+      .preview-wrap { padding: 0; background: none; border: 0; overflow: visible; }
+      .doc { box-shadow: none; margin: 0; width: 210mm; min-height: 297mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar no-print">
+    <div class="brand"><img src="/assets/logo-elm-design-violet-cyan-hd.webp" alt=""> <span>ELM Design</span></div>
+    <span class="pill">Espace privé · Devis</span>
+    <div class="spacer"></div>
+    <button class="btn btn-sm" id="btnExport" type="button">Sauvegarder mes données</button>
+    <label class="btn btn-sm" style="display:inline-flex">Restaurer<input id="fileImport" type="file" accept="application/json" hidden></label>
+  </div>
+
+  <div class="layout">
+    <!-- Colonne gauche : liste des devis -->
+    <aside class="no-print" style="display:grid;gap:20px;align-content:start">
+      <div class="card">
+        <h2>Mes devis</h2>
+        <button class="btn btn-primary" id="btnNew" type="button" style="width:100%;margin-bottom:12px">+ Nouveau devis</button>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="card note">
+        <b style="color:var(--text)">Où sont mes données ?</b><br>
+        Les devis sont enregistrés dans ce navigateur, sur cet appareil. Pense à cliquer régulièrement sur « Sauvegarder mes données » et à garder le fichier (Google Drive, clé USB…). Il permet aussi de retrouver tes devis sur un autre appareil avec « Restaurer ».
+      </div>
+    </aside>
+
+    <!-- Colonne droite : édition + aperçu -->
+    <main style="display:grid;gap:20px;min-width:0">
+      <div class="card editor no-print" id="editor">
+        <div class="grid grid-3">
+          <label>Numéro du devis<input id="f-numero"></label>
+          <label>Date<input id="f-date" type="date"></label>
+          <label>Valable jusqu'au<input id="f-validite" type="date"></label>
+          <label>Statut
+            <select id="f-statut"><option value="brouillon">Brouillon</option><option value="envoye">Envoyé</option><option value="accepte">Accepté</option><option value="refuse">Refusé</option></select>
+          </label>
+          <label class="full" style="grid-column:span 2">Objet du devis<input id="f-objet" placeholder="Ex. : Création du site vitrine"></label>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 12px;font-size:13px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Client (professionnel)</h2>
+          <div class="grid">
+            <label>Entreprise<input id="f-c-entreprise" autocomplete="organization"></label>
+            <label>Contact<input id="f-c-contact" autocomplete="name"></label>
+            <label class="full">Adresse<textarea id="f-c-adresse" rows="2" autocomplete="street-address"></textarea></label>
+            <label>SIRET du client<input id="f-c-siret" inputmode="numeric"></label>
+            <label>E-mail<input id="f-c-email" type="email" autocomplete="email" autocapitalize="none"></label>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="margin:0 0 12px;font-size:13px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Prestations</h2>
+          <div class="lines" id="lines"></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" id="btnAddLine" type="button">+ Ajouter une ligne</button>
+            <div class="totalbar">Total HT <strong id="t-total">0,00 €</strong></div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <label>Acompte à la signature (%)<input id="f-acompte" type="number" min="0" max="100" step="5" inputmode="decimal"></label>
+          <label>Délai de réalisation<input id="f-delai" placeholder="Ex. : 3 semaines après acompte"></label>
+          <label class="full">Conditions de paiement<textarea id="f-paiement" rows="2"></textarea></label>
+          <label class="full">Remarques (facultatif)<textarea id="f-notes" rows="2"></textarea></label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btnPdf" type="button">Télécharger / imprimer en PDF</button>
+          <button class="btn" id="btnDup" type="button">Dupliquer</button>
+          <button class="btn" id="btnCopy" type="button">Copier pour la facture</button>
+          <button class="btn btn-danger" id="btnDel" type="button">Supprimer</button>
+        </div>
+        <p class="note" style="margin:0">Les modifications sont enregistrées automatiquement. Pour le PDF : dans la fenêtre d'impression, choisis « Enregistrer au format PDF ».</p>
+      </div>
+
+      <div class="preview-wrap"><div class="doc" id="doc"></div></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  (() => {
+    // ---------- Informations fixes d'ELM Design (émetteur) ----------
+    const EMETTEUR = {
+      nom: "ELM Design",
+      titulaire: "Egzon Emini, entrepreneur individuel (EI)",
+      adresse: "7 rue des Acacias\n74000 Annecy",
+      siret: "133 196 386 00014",
+      email: "elmdesign74@gmail.com",
+      tel: "07 87 19 73 11",
+      site: "elmdesign.fr",
+    };
+    const DEFAUTS = {
+      acompte: 30,
+      paiement: "Acompte à la signature, solde à la livraison. Paiement par virement bancaire, à 30 jours maximum à réception de facture.",
+      delai: "",
+    };
+    const KEY = "elm-devis-v1";
+    const $ = (id) => document.getElementById(id);
+    const eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+    const num = (v) => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const frDate = (s) => s ? new Date(s + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); };
+
+    // ---------- Données ----------
+    let store;
+    try { store = JSON.parse(localStorage.getItem(KEY)) || null; } catch { store = null; }
+    if (!store || !Array.isArray(store.devis)) store = { compteur: {}, devis: [] };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { toast("Enregistrement impossible dans ce navigateur"); } };
+
+    const nextNumero = (date) => {
+      const y = (date || iso(new Date())).slice(0, 4);
+      const used = store.devis.filter((d) => d.numero.startsWith("DEV-" + y + "-")).map((d) => parseInt(d.numero.split("-")[2], 10) || 0);
+      const n = Math.max(store.compteur[y] || 0, ...used, 0) + 1;
+      store.compteur[y] = n;
+      return `DEV-${y}-${String(n).padStart(3, "0")}`;
+    };
+    const blank = () => {
+      const today = new Date(); const valid = new Date(today); valid.setDate(valid.getDate() + 30);
+      return {
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+        numero: nextNumero(iso(today)), date: iso(today), validite: iso(valid), statut: "brouillon", objet: "",
+        client: { entreprise: "", contact: "", adresse: "", siret: "", email: "" },
+        lignes: [{ desc: "", detail: "", qte: 1, unite: "forfait", pu: 0 }],
+        acompte: DEFAUTS.acompte, delai: DEFAUTS.delai, paiement: DEFAUTS.paiement, notes: "",
+        modifie: Date.now(),
+      };
+    };
+    let current = store.devis[0] || null;
+    const total = (d) => d.lignes.reduce((s, l) => s + num(l.qte) * num(l.pu), 0);
+
+    // ---------- Liste ----------
+    const STATUTS = { brouillon: "Brouillon", envoye: "Envoyé", accepte: "Accepté", refuse: "Refusé" };
+    function renderList() {
+      const el = $("list");
+      if (!store.devis.length) { el.innerHTML = '<p class="empty">Aucun devis pour l\'instant. Crée ton premier devis avec le bouton ci-dessus.</p>'; return; }
+      el.innerHTML = store.devis.slice().sort((a, b) => b.modifie - a.modifie).map((d) => `
+        <button type="button" class="item ${current && d.id === current.id ? "active" : ""}" data-id="${d.id}">
+          <b>${esc(d.numero)} · ${esc(d.client.entreprise || "Client à renseigner")}</b>
+          <small>${esc(d.objet || "Sans objet")}</small>
+          <small><span class="status s-${d.statut}">${STATUTS[d.statut]}</span> · ${eur.format(total(d))}</small>
+        </button>`).join("");
+    }
+    $("list").addEventListener("click", (e) => {
+      const b = e.target.closest(".item"); if (!b) return;
+      current = store.devis.find((d) => d.id === b.dataset.id); fillForm(); renderAll();
+    });
+
+    // ---------- Formulaire ----------
+    const FIELDS = { "f-numero": "numero", "f-date": "date", "f-validite": "validite", "f-statut": "statut", "f-objet": "objet", "f-acompte": "acompte", "f-delai": "delai", "f-paiement": "paiement", "f-notes": "notes" };
+    const CLIENT = { "f-c-entreprise": "entreprise", "f-c-contact": "contact", "f-c-adresse": "adresse", "f-c-siret": "siret", "f-c-email": "email" };
+    function fillForm() {
+      $("editor").style.display = current ? "" : "none";
+      if (!current) return;
+      for (const [id, k] of Object.entries(FIELDS)) $(id).value = current[k] ?? "";
+      for (const [id, k] of Object.entries(CLIENT)) $(id).value = current.client[k] ?? "";
+      renderLines();
+    }
+    for (const [id, k] of Object.entries(FIELDS)) $(id).addEventListener("input", (e) => { if (!current) return; current[k] = e.target.value; touch(); });
+    for (const [id, k] of Object.entries(CLIENT)) $(id).addEventListener("input", (e) => { if (!current) return; current.client[k] = e.target.value; touch(); });
+
+    function renderLines() {
+      $("lines").innerHTML = current.lignes.map((l, i) => `
+        <div class="line" data-i="${i}">
+          <label class="desc">Prestation<input data-k="desc" value="${esc(l.desc)}" placeholder="Ex. : Design et maquettes"><textarea data-k="detail" rows="2" placeholder="Détail (facultatif)">${esc(l.detail)}</textarea></label>
+          <label>Quantité<input data-k="qte" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(l.qte)}"></label>
+          <label>Unité<input data-k="unite" value="${esc(l.unite)}" list="unites"></label>
+          <label>Prix unitaire HT<input data-k="pu" type="number" min="0" step="10" inputmode="decimal" value="${esc(l.pu)}"></label>
+          <div class="tot">${eur.format(num(l.qte) * num(l.pu))}</div>
+          <button class="btn btn-sm btn-danger" type="button" data-del="${i}" aria-label="Supprimer la ligne" title="Supprimer la ligne">✕</button>
+        </div>`).join("") + '<datalist id="unites"><option value="forfait"><option value="jour"><option value="heure"><option value="page"><option value="mois"></datalist>';
+    }
+    $("lines").addEventListener("input", (e) => {
+      const row = e.target.closest(".line"); const k = e.target.dataset.k; if (!row || !k) return;
+      const l = current.lignes[+row.dataset.i]; l[k] = e.target.value;
+      row.querySelector(".tot").textContent = eur.format(num(l.qte) * num(l.pu));
+      touch();
+    });
+    $("lines").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-del]"); if (!b) return;
+      current.lignes.splice(+b.dataset.del, 1);
+      if (!current.lignes.length) current.lignes.push({ desc: "", detail: "", qte: 1, unite: "forfait", pu: 0 });
+      renderLines(); touch();
+    });
+    $("btnAddLine").addEventListener("click", () => { current.lignes.push({ desc: "", detail: "", qte: 1, unite: "forfait", pu: 0 }); renderLines(); touch(); });
+
+    let saveTimer = 0;
+    function touch() { current.modifie = Date.now(); renderDoc(); $("t-total").textContent = eur.format(total(current)); clearTimeout(saveTimer); saveTimer = setTimeout(() => { save(); renderList(); }, 300); }
+
+    // ---------- Document ----------
+    function renderDoc() {
+      const doc = $("doc");
+      if (!current) { doc.innerHTML = '<p style="color:#6B7280">Sélectionne ou crée un devis.</p>'; return; }
+      const d = current, t = total(d), acompte = num(d.acompte);
+      const c = d.client;
+      doc.innerHTML = `
+        <div class="band"></div>
+        <header>
+          <div>
+            <img class="logo" src="/assets/logo-elm-design-violet-cyan-hd.webp" alt="ELM Design">
+          </div>
+          <div class="title">
+            <h1>Devis</h1>
+            <div class="num">N° ${esc(d.numero)}</div>
+            <div class="meta">Établi le ${frDate(d.date)}<br>Valable jusqu'au ${frDate(d.validite)}</div>
+          </div>
+        </header>
+        <div class="parties">
+          <div class="party"><h3>Prestataire</h3><div class="box">
+            <b>${esc(EMETTEUR.nom)}</b><br>${esc(EMETTEUR.titulaire)}<br>${esc(EMETTEUR.adresse).replace(/\n/g, "<br>")}<br>
+            SIRET ${esc(EMETTEUR.siret)}<br>${esc(EMETTEUR.email)} · ${esc(EMETTEUR.tel)}
+          </div></div>
+          <div class="party"><h3>Client</h3><div class="box">
+            <b>${esc(c.entreprise || "—")}</b>${c.contact ? "<br>À l'attention de " + esc(c.contact) : ""}
+            ${c.adresse ? "<br>" + esc(c.adresse).replace(/\n/g, "<br>") : ""}
+            ${c.siret ? "<br>SIRET " + esc(c.siret) : ""}${c.email ? "<br>" + esc(c.email) : ""}
+          </div></div>
+        </div>
+        ${d.objet ? `<div class="object"><b>Objet :</b> ${esc(d.objet)}</div>` : ""}
+        <table>
+          <thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">Prix unit. HT</th><th class="n">Total HT</th></tr></thead>
+          <tbody>${d.lignes.filter((l) => l.desc || num(l.pu)).map((l) => `
+            <tr><td><b>${esc(l.desc)}</b>${l.detail ? `<div class="desc-sub">${esc(l.detail)}</div>` : ""}</td>
+            <td class="n">${esc(String(num(l.qte)).replace(".", ","))} ${esc(l.unite)}</td><td class="n">${eur.format(num(l.pu))}</td><td class="n">${eur.format(num(l.qte) * num(l.pu))}</td></tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="totals">
+          <div><span>Total HT</span><span>${eur.format(t)}</span></div>
+          <div><span>TVA</span><span>0,00 €</span></div>
+          <div class="grand"><span>Net à payer</span><span>${eur.format(t)}</span></div>
+          ${acompte > 0 ? `<div style="color:#4B5563;font-size:9pt"><span>Acompte de ${esc(String(acompte))} % à la signature</span><span>${eur.format(t * acompte / 100)}</span></div>` : ""}
+        </div>
+        <div class="tva">TVA non applicable, article 293 B du Code général des impôts</div>
+        <div class="conditions">
+          <div>
+            <h4>Conditions</h4>
+            ${d.delai ? `<p><b>Délai de réalisation :</b> ${esc(d.delai)}</p>` : ""}
+            ${d.paiement ? `<p><b>Paiement :</b> ${esc(d.paiement)}</p>` : ""}
+            <p>En cas de retard de paiement, des pénalités au taux de 3 fois le taux d'intérêt légal sont exigibles, ainsi qu'une indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 du Code de commerce). Pas d'escompte pour paiement anticipé.</p>
+            <p>Devis gratuit. Prestation réservée aux professionnels.</p>
+            ${d.notes ? `<p>${esc(d.notes)}</p>` : ""}
+          </div>
+          <div class="sign"><b>Bon pour accord</b><br>Date, nom, signature et cachet du client, précédés de la mention manuscrite « Bon pour accord ».</div>
+        </div>
+        <footer>${esc(EMETTEUR.nom)} · ${esc(EMETTEUR.titulaire)} · ${esc(EMETTEUR.adresse).replace(/\n/g, " ")} · SIRET ${esc(EMETTEUR.siret)}<br>${esc(EMETTEUR.email)} · ${esc(EMETTEUR.tel)} · ${esc(EMETTEUR.site)} · TVA non applicable, art. 293 B du CGI</footer>`;
+    }
+    function renderAll() { renderList(); renderDoc(); if (current) $("t-total").textContent = eur.format(total(current)); }
+
+    // ---------- Actions ----------
+    $("btnNew").addEventListener("click", () => { current = blank(); store.devis.push(current); save(); fillForm(); renderAll(); $("f-c-entreprise").focus(); });
+    $("btnDup").addEventListener("click", () => {
+      if (!current) return;
+      const copy = JSON.parse(JSON.stringify(current)); const b = blank();
+      Object.assign(copy, { id: b.id, numero: b.numero, date: b.date, validite: b.validite, statut: "brouillon", modifie: Date.now() });
+      store.devis.push(copy); current = copy; save(); fillForm(); renderAll(); toast("Devis dupliqué : " + copy.numero);
+    });
+    $("btnDel").addEventListener("click", () => {
+      if (!current) return;
+      if (!confirm(`Supprimer définitivement le devis ${current.numero} ? Cette action est irréversible.`)) return;
+      store.devis = store.devis.filter((d) => d.id !== current.id); current = store.devis[0] || null; save(); fillForm(); renderAll();
+    });
+    $("btnPdf").addEventListener("click", () => {
+      if (!current) return;
+      const prev = document.title; document.title = `Devis ${current.numero} - ${current.client.entreprise || "client"}`;
+      window.print(); setTimeout(() => { document.title = prev; }, 500);
+    });
+    $("btnCopy").addEventListener("click", async () => {
+      if (!current) return;
+      const c = current.client;
+      const L = [`Client : ${c.entreprise}${c.siret ? " (SIRET " + c.siret + ")" : ""}`];
+      if (c.contact) L.push(`Contact : ${c.contact}`);
+      if (c.adresse) L.push(`Adresse : ${c.adresse.replace(/\n/g, ", ")}`);
+      if (c.email) L.push(`E-mail : ${c.email}`);
+      L.push(`Objet : ${current.objet}`, `Réf. devis : ${current.numero} du ${frDate(current.date)}`, "");
+      current.lignes.filter((l) => l.desc).forEach((l) => L.push(`- ${l.desc} : ${num(l.qte)} ${l.unite} × ${eur.format(num(l.pu))} = ${eur.format(num(l.qte) * num(l.pu))}`));
+      L.push("", `Total HT : ${eur.format(total(current))}`);
+      const txt = L.join("\n");
+      try { await navigator.clipboard.writeText(txt); toast("Copié : colle-le dans ton logiciel de factures"); } catch { prompt("Copie ce texte :", txt); }
+    });
+    $("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `elm-design-devis-sauvegarde-${iso(new Date())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast("Sauvegarde téléchargée");
+    });
+    $("fileImport").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!Array.isArray(data.devis)) throw 0;
+        if (store.devis.length && !confirm("Remplacer les devis de cet appareil par ceux de la sauvegarde ?")) return;
+        store = { compteur: data.compteur || {}, devis: data.devis }; current = store.devis[0] || null; save(); fillForm(); renderAll(); toast("Sauvegarde restaurée");
+      } catch { toast("Ce fichier n'est pas une sauvegarde de devis valide"); }
+      e.target.value = "";
+    });
+
+    fillForm(); renderAll();
+  })();
+  </script>
+</body>
+</html>
