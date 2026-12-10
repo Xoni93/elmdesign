@@ -110,18 +110,44 @@
   };
 
   /* ------------------------------------------------------------------
-     8. Simulateur sans prix : préremplit la demande de devis
+     8. Simulateur avec estimation « à partir de » : préremplit la demande de devis
   ------------------------------------------------------------------ */
   const typeBtns = $$('.sim-type-btn');
   const features = $$('#sim-features input[type="checkbox"]');
   const slider = $('#sim-timeline');
-  const SPEED = { 1: 'Rapidement', 2: 'Dans les prochains mois', 3: 'Pas pressé' };
+  const SPEED = { 1: 'Rapidement (+15 %)', 2: 'Dans les prochains mois', 3: 'Pas pressé' };
   const SPEED_SHORT = { 1: 'Rapidement', 2: 'Prochains mois', 3: 'Pas pressé' };
+  const URGENCE = 0.15;
+  const euro = (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0') + '\u00a0€';
+  // Prix « psychologique » : arrondi à la dizaine supérieure moins 10 centimes (1 199,60 → 1 199,90)
+  const charm = (v) => Math.ceil((v + 0.1) / 10 - 1e-9) * 10 - 0.1;
   let selectedType = 'Site vitrine';
+  let estimate = { total: 0, monthly: 0 };
 
   const refresh = () => {
+    const shop = selectedType === 'E-commerce';
+    const btn = typeBtns.find((b) => b.dataset.type === selectedType);
+    let total = parseFloat(btn?.dataset.price) || 0, monthly = 0;
+    features.forEach((f) => {
+      const tag = f.closest('label')?.querySelector('.sim-price');
+      if (f.dataset.monthly) {
+        const m = parseFloat(shop ? f.dataset.monthlyShop || f.dataset.monthly : f.dataset.monthly);
+        if (tag) tag.textContent = euro(m) + '/mois';
+        if (f.checked) monthly += m;
+        return;
+      }
+      const free = f.dataset.freeWith === selectedType;
+      const p = free ? 0 : parseFloat(f.dataset.price) || 0;
+      if (tag) tag.textContent = free ? 'Inclus' : '+' + euro(p);
+      if (f.checked) total += p;
+    });
+    if (slider.value === '1') total *= 1 + URGENCE;
+    estimate = { total: charm(total), monthly };
     const n = features.filter((f) => f.checked).length;
     $('#recap-type-big').textContent = selectedType;
+    $('#recap-price').textContent = euro(estimate.total);
+    const mo = $('#recap-monthly');
+    if (mo) { mo.hidden = !monthly; mo.textContent = monthly ? '+ ' + euro(monthly) + ' HT / mois (maintenance, sans engagement)' : ''; }
     $('#recap-count').textContent = n === 0 ? 'Aucune' : n + ' option' + (n > 1 ? 's' : '');
     $('#sim-timeline-label').textContent = SPEED[slider.value];
     $('#recap-speed').textContent = SPEED_SHORT[slider.value];
@@ -147,7 +173,9 @@
       'Bonjour ELM Design,\n\n' +
       'Je souhaite un projet de type « ' + selectedType + ' ».\n' +
       'Fonctionnalités envisagées : ' + (chosen.length ? chosen.join(', ') : 'à définir ensemble') + '.\n' +
-      'Délai : ' + SPEED[slider.value].toLowerCase() + '.\n\n' +
+      'Délai : ' + SPEED_SHORT[slider.value].toLowerCase() + '.\n' +
+      'Estimation du simulateur : à partir de ' + euro(estimate.total) + ' HT' +
+      (estimate.monthly ? ' + ' + euro(estimate.monthly) + ' HT/mois de maintenance' : '') + '.\n\n' +
       'Pouvez-vous me recontacter pour en parler ?';
     goTo($('#contact'));
     showToast('Demande préparée !', 'Ajoutez votre nom et votre e-mail pour l’envoyer.');

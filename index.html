@@ -133,7 +133,7 @@
   <!-- Icônes Font Awesome chargées sans bloquer l'affichage (vitesse = critère SEO) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-  <link rel="stylesheet" href="css/site.css?v=a6397ce8">
+  <link rel="stylesheet" href="css/site.css?v=829158ca">
   <!-- Écran de chargement : logo préchargé, défilement bloqué tant qu'il est affiché -->
   <!-- Styles de l'écran de chargement intégrés à la page : il s'affiche correctement même si l'ancienne feuille de style est encore en cache -->
   <style>html.is-preloading{overflow:hidden}#elm-preloader{position:fixed;inset:0;z-index:99999;touch-action:none;overscroll-behavior:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#11111f 0%,#05050A 72%);transition:opacity .8s cubic-bezier(.22,1,.36,1),visibility .8s ease}#elm-preloader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}.elm-preloader__glow{position:absolute;inset:0;z-index:3;pointer-events:none}.elm-preloader__glow::before,.elm-preloader__glow::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.32}.elm-preloader__glow::before{width:520px;height:520px;left:-160px;top:-180px;background:#7C3AED}.elm-preloader__glow::after{width:560px;height:560px;right:-200px;bottom:-220px;background:#0891B2}.elm-curtain{position:absolute;left:0;width:100%;height:calc(50% + 1px);z-index:2;background:#05050A;transition:transform .95s cubic-bezier(.77,0,.175,1);will-change:transform}.elm-curtain--top{top:0}.elm-curtain--bottom{bottom:0}#elm-preloader.is-opening .elm-curtain--top{transform:translateY(-100%)}#elm-preloader.is-opening .elm-curtain--bottom{transform:translateY(100%)}#elm-preloader.is-opening .elm-preloader__glow{opacity:0;transition:opacity .4s ease}#elm-preloader.is-opening .elm-preloader__content{opacity:0;transform:scale(1.04) translateY(-8px);transition:opacity .45s ease,transform .65s cubic-bezier(.22,1,.36,1)}.elm-preloader__content{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;padding:24px;max-width:92vw}.elm-logo-stage{position:relative;width:min(500px,80vw);aspect-ratio:900 / 735}.elm-logo-img{display:block;width:100%;height:100%;opacity:0;transform:translateY(14px);clip-path:inset(0 100% 0 0);animation:elmReveal 1.3s cubic-bezier(.22,1,.36,1) .15s forwards}@keyframes elmReveal{to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}.elm-logo-shine{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(110deg,transparent 38%,rgba(224,252,255,.7) 50%,transparent 62%);background-size:260% 100%;background-position:160% 0;-webkit-mask:url(assets/logo-elm-design-violet-cyan-preloader.webp?v=8546adb7) center / contain no-repeat;mask:url(assets/logo-elm-design-violet-cyan-preloader.webp?v=8546adb7) center / contain no-repeat;animation:elmShineIn .01s linear 1.2s forwards,elmShine 3.2s ease-in-out 1.2s infinite}@keyframes elmShineIn{to{opacity:1}}@keyframes elmShine{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}.elm-star{position:absolute;left:56.9%;top:5.4%;width:30px;height:30px;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(236,254,255,1) 0%,rgba(34,211,238,.7) 22%,transparent 60%),linear-gradient(90deg,transparent 47%,rgba(236,254,255,.9) 50%,transparent 53%),linear-gradient(0deg,transparent 47%,rgba(236,254,255,.9) 50%,transparent 53%);animation:elmStarIn .5s cubic-bezier(.34,1.56,.64,1) .9s forwards,elmStarPulse 2.4s ease-in-out 1.4s infinite}@keyframes elmStarIn{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes elmStarPulse{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}50%{opacity:.85;transform:translate(-50%,-50%) scale(1.35) rotate(25deg)}}.elm-loader-meta{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(280px,70vw)}.elm-progress-track{width:100%;height:2px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.elm-progress-fill{width:0%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8B5CF6,#38BDF8,#22D3EE);box-shadow:0 0 12px rgba(34,211,238,.7);transition:width .18s ease-out}.elm-progress-label{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.72rem;letter-spacing:.22em;color:rgba(165,243,252,.8);font-variant-numeric:tabular-nums}@media (prefers-reduced-motion:reduce){.elm-logo-img{animation:none;opacity:1;transform:none;clip-path:none}.elm-logo-shine,.elm-star{display:none}}</style>
@@ -513,23 +513,23 @@
               <div>
                 <p class="block text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">1. Quel type de projet ?</p>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="sim-project-types" role="radiogroup" aria-label="Type de projet">
-                  <button type="button" role="radio" aria-checked="true" data-type="Site vitrine" class="sim-type-btn is-active"><i class="fa-solid fa-laptop-code text-cyan-400"></i><span>Site vitrine</span></button>
-                  <button type="button" role="radio" aria-checked="false" data-type="E-commerce" class="sim-type-btn"><i class="fa-solid fa-bag-shopping text-purple-400"></i><span class="whitespace-nowrap">E-commerce</span></button>
-                  <button type="button" role="radio" aria-checked="false" data-type="Application mobile" class="sim-type-btn"><i class="fa-solid fa-mobile-screen text-pink-400"></i><span>Application mobile</span></button>
-                  <button type="button" role="radio" aria-checked="false" data-type="Refonte de site" class="sim-type-btn"><i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i><span>Refonte de site</span></button>
+                  <button type="button" role="radio" aria-checked="true" data-type="Site vitrine" data-price="899.90" class="sim-type-btn is-active"><i class="fa-solid fa-laptop-code text-cyan-400"></i><span>Site vitrine</span><span class="sim-from">dès 899,90 €</span></button>
+                  <button type="button" role="radio" aria-checked="false" data-type="E-commerce" data-price="1999.90" class="sim-type-btn"><i class="fa-solid fa-bag-shopping text-purple-400"></i><span class="whitespace-nowrap">E-commerce</span><span class="sim-from">dès 1 999,90 €</span></button>
+                  <button type="button" role="radio" aria-checked="false" data-type="Application mobile" data-price="3499.90" class="sim-type-btn"><i class="fa-solid fa-mobile-screen text-pink-400"></i><span>Application mobile</span><span class="sim-from">dès 3 499,90 €</span></button>
+                  <button type="button" role="radio" aria-checked="false" data-type="Refonte de site" data-price="699.90" class="sim-type-btn"><i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i><span>Refonte de site</span><span class="sim-from">dès 699,90 €</span></button>
                 </div>
               </div>
 
               <div>
                 <p class="block text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">2. Les fonctionnalités utiles</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="sim-features">
-                  <label class="sim-feature"><input type="checkbox" data-name="Design sur mesure" checked><span>Design sur mesure</span></label>
-                  <label class="sim-feature"><input type="checkbox" data-name="Espace membre / connexion"><span>Espace membre / connexion</span></label>
-                  <label class="sim-feature"><input type="checkbox" data-name="Paiement en ligne"><span>Paiement en ligne</span></label>
-                  <label class="sim-feature"><input type="checkbox" data-name="Référencement (SEO)"><span>Référencement (SEO)</span></label>
-                  <label class="sim-feature"><input type="checkbox" data-name="Site multilingue"><span>Site multilingue</span></label>
-                  <label class="sim-feature"><input type="checkbox" data-name="Hébergement et mise en ligne"><span>Hébergement et mise en ligne</span></label>
-                  <label class="sim-feature"><input type="checkbox" data-name="Maintenance & suivi"><span>Maintenance &amp; suivi</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Design sur mesure" data-price="299.90" checked><span class="flex-1">Design sur mesure</span><span class="sim-price">+299,90 €</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Espace membre / connexion" data-price="599.90"><span class="flex-1">Espace membre / connexion</span><span class="sim-price">+599,90 €</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Paiement en ligne" data-price="349.90" data-free-with="E-commerce"><span class="flex-1">Paiement en ligne</span><span class="sim-price">+349,90 €</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Référencement (SEO)" data-price="199.90"><span class="flex-1">Référencement (SEO)</span><span class="sim-price">+199,90 €</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Site multilingue" data-price="249.90"><span class="flex-1">Site multilingue</span><span class="sim-price">+249,90 €</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Hébergement et mise en ligne" data-price="99.90"><span class="flex-1">Hébergement et mise en ligne</span><span class="sim-price">+99,90 €</span></label>
+                  <label class="sim-feature"><input type="checkbox" data-name="Maintenance &amp; suivi" data-monthly="39.90" data-monthly-shop="59.90"><span class="flex-1">Maintenance &amp; suivi</span><span class="sim-price">39,90 €/mois</span></label>
                 </div>
               </div>
 
@@ -553,9 +553,11 @@
                   <span class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Devis gratuit</span>
                 </div>
                 <div class="my-6">
-                  <div class="text-sm text-slate-400 mb-1">Votre projet</div>
-                  <div id="recap-type-big" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Site vitrine</div>
-                  <p class="text-xs text-slate-500 mt-2">Chaque projet est unique : vous recevez un devis personnalisé, sans engagement.</p>
+                  <div class="text-sm text-slate-400 mb-3">Votre projet : <span id="recap-type-big" class="font-semibold text-white">Site vitrine</span></div>
+                  <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">Estimation, à partir de</div>
+                  <div class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight whitespace-nowrap"><span id="recap-price">1&nbsp;199,90&nbsp;€</span> <span class="text-base font-semibold text-slate-400">HT</span></div>
+                  <div id="recap-monthly" class="text-sm font-semibold text-purple-300 mt-2" hidden></div>
+                  <p class="text-xs text-slate-500 mt-3">Estimation indicative : votre devis gratuit et personnalisé fixe le prix final. TVA non applicable, art. 293 B du CGI.</p>
                 </div>
                 <div class="space-y-2.5 text-sm border-t border-white/10 pt-4">
                   <div class="flex justify-between gap-4"><span class="text-slate-400">Fonctionnalités :</span><span id="recap-count" class="font-semibold text-cyan-400 text-right">1 option</span></div>
@@ -685,7 +687,7 @@
   <!-- Comètes sur le contour (Border Beam) : fenêtre de code, services, réalisations, simulateur, à propos, contact -->
   <script src="js/data-rain.js?v=1354d470"></script>
   <script src="js/border-beam.js?v=ff16be69"></script>
-  <script src="js/site.js?v=74bce3bb"></script>
+  <script src="js/site.js?v=be52e6bb"></script>
   <!-- Titres : lettres qui apparaissent une à une (spring-text-engine + react-spring, compilé dans js/headings.js) -->
   <script type="module" src="js/headings.js?v=cf4673f2"></script>
   <script type="module" src="js/glide-belt.js?v=a917f3f7"></script>

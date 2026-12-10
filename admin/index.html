@@ -255,6 +255,10 @@
       "Type de projet": ["Site vitrine", "E-commerce", "Application mobile", "Refonte de site"],
       "Fonctionnalités": ["Design sur mesure", "Espace membre / connexion", "Paiement en ligne", "Référencement (SEO)", "Site multilingue", "Hébergement et mise en ligne", "Maintenance & suivi"],
     };
+    // Prix de base du simulateur (lus aussi en direct sur la page d'accueil) : préremplissent le prix unitaire
+    let PRIX = { "Site vitrine": 899.9, "E-commerce": 1999.9, "Application mobile": 3499.9, "Refonte de site": 699.9,
+      "Design sur mesure": 299.9, "Espace membre / connexion": 599.9, "Paiement en ligne": 349.9, "Référencement (SEO)": 199.9,
+      "Site multilingue": 249.9, "Hébergement et mise en ligne": 99.9, "Maintenance & suivi": 39.9 };
     const MENSUEL_AUTO = /maintenance/i; // ces prestations passent automatiquement en « Par mois »
     const KEY = "elm-devis-v1";
     const $ = (id) => document.getElementById(id);
@@ -344,7 +348,7 @@
           <label class="desc">Prestation${selectPrestation(l)}${inCatalogue(l.desc) || (!l.desc && !l.autre) ? "" : `<input data-k="desc" value="${esc(l.desc)}" placeholder="Nom de la prestation">`}<textarea data-k="detail" rows="2" placeholder="Détail (facultatif)">${esc(l.detail)}</textarea></label>
           <label>Quantité<input data-k="qte" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(l.qte)}"></label>
           <label>Unité<input data-k="unite" value="${esc(l.unite)}" list="unites"></label>
-          <label>Prix unitaire HT<input data-k="pu" type="number" min="0" step="10" inputmode="decimal" value="${esc(l.pu)}"></label>
+          <label>Prix unitaire HT<input data-k="pu" type="number" min="0" step="any" inputmode="decimal" value="${esc(l.pu)}"></label>
           <label>Paiement<select data-k="freq"><option value="unique"${isMois(l) ? "" : " selected"}>Une fois</option><option value="mois"${isMois(l) ? " selected" : ""}>Par mois</option></select></label>
           <label class="offert" title="La prestation apparaît sur le devis avec sa valeur, mais n'est pas facturée"><span>Offert</span><input type="checkbox" data-k="offert"${l.offert ? " checked" : ""}></label>
           <div class="tot">${l.offert ? "Offert" : eur.format(val(l)) + (isMois(l) ? " /mois" : "")}</div>
@@ -359,6 +363,7 @@
         if (v === "__autre") { l.desc = ""; l.autre = true; const i = +row.dataset.i; renderLines(); $("lines").children[i].querySelector('[data-k="desc"]').focus(); touch(); return; }
         l.desc = v; l.autre = false;
         if (MENSUEL_AUTO.test(v)) { l.freq = "mois"; l.unite = "mois"; } else if (l.unite === "mois" && l.freq === "mois") { l.freq = "unique"; l.unite = "forfait"; }
+        if (PRIX[v] != null) l.pu = PRIX[v];
         renderLines(); touch(); return;
       }
       l[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -533,6 +538,10 @@
       const page = new DOMParser().parseFromString(html, "text/html");
       const types = [...page.querySelectorAll(".sim-type-btn[data-type]")].map((b) => b.dataset.type.trim()).filter(Boolean);
       const feats = [...page.querySelectorAll("#sim-features input[data-name]")].map((i) => i.dataset.name.trim()).filter(Boolean);
+      page.querySelectorAll(".sim-type-btn[data-price], #sim-features input[data-price], #sim-features input[data-monthly]").forEach((el) => {
+        const nom = (el.dataset.type || el.dataset.name || "").trim(); const v = parseFloat(el.dataset.price || el.dataset.monthly);
+        if (nom && isFinite(v)) PRIX[nom] = v;
+      });
       if (types.length || feats.length) { CATALOGUE = { "Type de projet": types, "Fonctionnalités": feats }; if (current) renderLines(); }
     }).catch(() => {});
   })();
