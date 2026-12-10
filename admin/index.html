@@ -62,7 +62,9 @@
     textarea { min-height: 70px; resize: vertical; }
     .editor { display: grid; gap: 20px; }
     .lines { display: grid; gap: 10px; }
-    .line { display: grid; grid-template-columns: 1fr 80px 104px 110px 120px 100px 40px; gap: 8px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #0B0E1A; }
+    .line { display: grid; grid-template-columns: 1fr 72px 100px 104px 112px 56px 96px 40px; gap: 8px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #0B0E1A; }
+    .line .offert { display: grid; justify-items: center; gap: 10px; padding-bottom: 10px; }
+    .line .offert input { width: 20px; height: 20px; accent-color: #22D3EE; }
     .line .tot { font-family: "JetBrains Mono", monospace; font-weight: 700; padding: 10px 0; text-align: right; }
     @media (max-width: 800px) { .line { grid-template-columns: 1fr 1fr; } .line .desc { grid-column: 1 / -1; } }
     .totalbar { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: flex-end; align-items: baseline; font-family: "JetBrains Mono", monospace; }
@@ -92,6 +94,10 @@
     .doc td { border-bottom: 1px solid #E5E7EB; padding: 1.9mm 2mm; vertical-align: top; }
     .doc td.n, .doc th.n { text-align: right; white-space: nowrap; font-family: "JetBrains Mono", monospace; font-size: 9pt; }
     .doc .per { display: inline-block; margin-left: 2mm; font-size: 7pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0E7490; background: #ECFEFF; border: 1px solid #A5F3FC; border-radius: 99px; padding: .3mm 1.8mm; vertical-align: middle; }
+    .doc .per.gift { color: #6D28D9; background: #F5F3FF; border-color: #DDD6FE; }
+    .doc .gift-t { color: #6D28D9; font-weight: 700; }
+    .doc s { color: #9CA3AF; }
+    .doc .totals .minus span:last-child { color: #6D28D9; }
     .doc .monthly { margin-top: 1.5mm; padding-top: 1.5mm; border-top: 1px dashed #A5F3FC; }
     .doc .monthly .big { font-weight: 800; font-size: 11pt; color: #0E7490; }
     .doc .desc-sub { color: #6B7280; font-size: 9pt; white-space: pre-line; }
@@ -108,6 +114,22 @@
     .doc .sign b { color: #111827; }
     .doc footer { margin-top: auto; padding-bottom: 0; border-top: 1px solid #E5E7EB; padding-top: 2mm; font-size: 7pt; color: #6B7280; text-align: center; line-height: 1.5; }
 
+    /* Mode compact : appliqué automatiquement quand le devis dépasse une page A4 */
+    .doc.compact { padding-top: 9mm; font-size: 9pt; line-height: 1.35; }
+    .doc.compact .logo { width: 20mm; }
+    .doc.compact .title h1 { font-size: 20pt; }
+    .doc.compact .parties { margin: 3.5mm 0 3mm; }
+    .doc.compact .party .box { padding: 2mm 3mm; }
+    .doc.compact .object { margin-bottom: 3mm; }
+    .doc.compact td { padding: 1.3mm 2mm; }
+    .doc.compact .desc-sub { font-size: 8pt; }
+    .doc.compact .totals { margin-top: 2mm; }
+    .doc.compact .totals div { padding: .4mm 0; }
+    .doc.compact .totals .grand { font-size: 11.5pt; padding-top: 1.5mm; }
+    .doc.compact .conditions { margin-top: 3mm; }
+    .doc.compact .conditions p { font-size: 7.6pt; margin-bottom: .7mm; }
+    .doc.compact .sign { min-height: 22mm; }
+    .doc.compact p.legal { margin: 2mm 0; }
     @page { size: A4; margin: 0; }
     @media print {
       body { background: #fff; }
@@ -178,6 +200,11 @@
           <label>Acompte à la signature (%)<input id="f-acompte" type="number" min="0" max="100" step="5" inputmode="decimal"></label>
           <label>Délai de réalisation<input id="f-delai" placeholder="Ex. : 3 semaines après acompte"></label>
           <label class="full">Conditions de paiement<textarea id="f-paiement" rows="2"></textarea></label>
+          <label>Remise
+            <select id="f-remise-type"><option value="">Aucune remise</option><option value="pct">En pourcentage (%)</option><option value="eur">Montant fixe (€)</option></select>
+          </label>
+          <label>Valeur de la remise<input id="f-remise-val" type="number" min="0" step="1" inputmode="decimal" placeholder="Ex. : 10"></label>
+          <label class="full">Intitulé de la remise (facultatif)<input id="f-remise-lib" placeholder="Ex. : Remise de lancement, Remise fidélité"></label>
           <label class="full">Remarques (facultatif)<textarea id="f-notes" rows="2"></textarea></label>
         </div>
 
@@ -226,7 +253,7 @@
     // avec cette liste en secours si la page n'est pas accessible).
     let CATALOGUE = {
       "Type de projet": ["Site vitrine", "E-commerce", "Application mobile", "Refonte de site"],
-      "Fonctionnalités": ["Design sur mesure", "Espace membre / connexion", "Paiement en ligne", "Référencement (SEO)", "Site multilingue", "Maintenance & suivi"],
+      "Fonctionnalités": ["Design sur mesure", "Espace membre / connexion", "Paiement en ligne", "Référencement (SEO)", "Site multilingue", "Hébergement et mise en ligne", "Maintenance & suivi"],
     };
     const MENSUEL_AUTO = /maintenance/i; // ces prestations passent automatiquement en « Par mois »
     const KEY = "elm-devis-v1";
@@ -265,8 +292,13 @@
     };
     let current = store.devis[0] || null;
     const isMois = (l) => l.freq === "mois";
-    const total = (d) => d.lignes.filter((l) => !isMois(l)).reduce((s, l) => s + num(l.qte) * num(l.pu), 0);
-    const mensuel = (d) => d.lignes.filter(isMois).reduce((s, l) => s + num(l.qte) * num(l.pu), 0);
+    const val = (l) => num(l.qte) * num(l.pu);
+    // Paiement unique : lignes payantes, puis remise éventuelle (en % ou en €)
+    const brut = (d) => d.lignes.filter((l) => !isMois(l) && !l.offert).reduce((s, l) => s + val(l), 0);
+    const offertTotal = (d) => d.lignes.filter((l) => !isMois(l) && l.offert).reduce((s, l) => s + val(l), 0);
+    const remise = (d) => { const b = brut(d), v = num(d.remiseVal); if (!v || !d.remiseType) return 0; return Math.min(b, d.remiseType === "pct" ? b * Math.min(v, 100) / 100 : v); };
+    const total = (d) => Math.round((brut(d) - remise(d)) * 100) / 100;
+    const mensuel = (d) => d.lignes.filter((l) => isMois(l) && !l.offert).reduce((s, l) => s + val(l), 0);
 
     // ---------- Liste ----------
     const STATUTS = { brouillon: "Brouillon", envoye: "Envoyé", accepte: "Accepté", refuse: "Refusé" };
@@ -286,7 +318,7 @@
     });
 
     // ---------- Formulaire ----------
-    const FIELDS = { "f-numero": "numero", "f-date": "date", "f-validite": "validite", "f-statut": "statut", "f-objet": "objet", "f-acompte": "acompte", "f-delai": "delai", "f-paiement": "paiement", "f-notes": "notes", "f-abo-debut": "aboDebut", "f-abo-resil": "aboResiliation" };
+    const FIELDS = { "f-numero": "numero", "f-date": "date", "f-validite": "validite", "f-statut": "statut", "f-objet": "objet", "f-acompte": "acompte", "f-delai": "delai", "f-paiement": "paiement", "f-notes": "notes", "f-abo-debut": "aboDebut", "f-abo-resil": "aboResiliation", "f-remise-type": "remiseType", "f-remise-val": "remiseVal", "f-remise-lib": "remiseLib" };
     const CLIENT = { "f-c-entreprise": "entreprise", "f-c-contact": "contact", "f-c-adresse": "adresse", "f-c-siret": "siret", "f-c-email": "email" };
     function fillForm() {
       $("editor").style.display = current ? "" : "none";
@@ -314,7 +346,8 @@
           <label>Unité<input data-k="unite" value="${esc(l.unite)}" list="unites"></label>
           <label>Prix unitaire HT<input data-k="pu" type="number" min="0" step="10" inputmode="decimal" value="${esc(l.pu)}"></label>
           <label>Paiement<select data-k="freq"><option value="unique"${isMois(l) ? "" : " selected"}>Une fois</option><option value="mois"${isMois(l) ? " selected" : ""}>Par mois</option></select></label>
-          <div class="tot">${eur.format(num(l.qte) * num(l.pu))}${isMois(l) ? " /mois" : ""}</div>
+          <label class="offert" title="La prestation apparaît sur le devis avec sa valeur, mais n'est pas facturée"><span>Offert</span><input type="checkbox" data-k="offert"${l.offert ? " checked" : ""}></label>
+          <div class="tot">${l.offert ? "Offert" : eur.format(val(l)) + (isMois(l) ? " /mois" : "")}</div>
           <button class="btn btn-sm btn-danger" type="button" data-del="${i}" aria-label="Supprimer la ligne" title="Supprimer la ligne">✕</button>
         </div>`).join("") + '<datalist id="unites"><option value="forfait"><option value="jour"><option value="heure"><option value="page"><option value="mois"></datalist>';
     }
@@ -328,8 +361,8 @@
         if (MENSUEL_AUTO.test(v)) { l.freq = "mois"; l.unite = "mois"; } else if (l.unite === "mois" && l.freq === "mois") { l.freq = "unique"; l.unite = "forfait"; }
         renderLines(); touch(); return;
       }
-      l[k] = e.target.value;
-      row.querySelector(".tot").textContent = eur.format(num(l.qte) * num(l.pu)) + (isMois(l) ? " /mois" : "");
+      l[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+      row.querySelector(".tot").textContent = l.offert ? "Offert" : eur.format(val(l)) + (isMois(l) ? " /mois" : "");
       touch();
     });
     $("lines").addEventListener("click", (e) => {
@@ -344,10 +377,11 @@
     function touch() { current.modifie = Date.now(); renderDoc(); $("t-total").textContent = eur.format(total(current)); $("t-mois").textContent = mensuel(current) ? "+ " + eur.format(mensuel(current)) + " / mois" : ""; clearTimeout(saveTimer); saveTimer = setTimeout(() => { save(); renderList(); }, 300); }
 
     // ---------- Document ----------
-    function renderDoc() {
+    function renderDoc() { renderDocInner(); fitPage(); }
+    function renderDocInner() {
       const doc = $("doc");
       if (!current) { doc.innerHTML = '<p style="color:#6B7280">Sélectionne ou crée un devis.</p>'; return; }
-      const d = current, t = total(d), m = mensuel(d), acompte = num(d.acompte);
+      const d = current, t = total(d), m = mensuel(d), acompte = num(d.acompte), rem = remise(d), off = offertTotal(d);
       const c = d.client;
       doc.innerHTML = `
         <div class="band"></div>
@@ -376,14 +410,16 @@
         <table>
           <thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">Prix unit. HT</th><th class="n">Total HT</th></tr></thead>
           <tbody>${d.lignes.filter((l) => l.desc || num(l.pu)).map((l) => `
-            <tr><td><b>${esc(l.desc)}</b>${isMois(l) ? '<span class="per">Mensuel</span>' : ""}${l.detail ? `<div class="desc-sub">${esc(l.detail)}</div>` : ""}</td>
-            <td class="n">${esc(String(num(l.qte)).replace(".", ","))} ${esc(l.unite)}</td><td class="n">${eur.format(num(l.pu))}</td><td class="n">${eur.format(num(l.qte) * num(l.pu))}${isMois(l) ? "<br><small>/ mois</small>" : ""}</td></tr>`).join("")}
+            <tr><td><b>${esc(l.desc)}</b>${isMois(l) ? '<span class="per">Mensuel</span>' : ""}${l.offert ? '<span class="per gift">Offert</span>' : ""}${l.detail ? `<div class="desc-sub">${esc(l.detail)}</div>` : ""}</td>
+            <td class="n">${esc(String(num(l.qte)).replace(".", ","))} ${esc(l.unite)}</td><td class="n">${l.offert ? `<s>${eur.format(num(l.pu))}</s>` : eur.format(num(l.pu))}</td><td class="n">${l.offert ? '<span class="gift-t">Offert</span>' : eur.format(val(l)) + (isMois(l) ? "<br><small>/ mois</small>" : "")}</td></tr>`).join("")}
           </tbody>
         </table>
         <div class="totals">
-          ${t > 0 || !m ? `
+          ${t > 0 || off || !m ? `
+          ${rem || off ? `<div><span>Sous-total HT</span><span>${eur.format(brut(d) + off)}</span></div>` : ""}
+          ${off ? `<div class="minus"><span>Prestations offertes</span><span>− ${eur.format(off)}</span></div>` : ""}
+          ${rem ? `<div class="minus"><span>${esc(d.remiseLib || "Remise")}${d.remiseType === "pct" ? " (" + esc(String(num(d.remiseVal)).replace(".", ",")) + " %)" : ""}</span><span>− ${eur.format(rem)}</span></div>` : ""}
           <div><span>Total HT${m ? " (paiement unique)" : ""}</span><span>${eur.format(t)}</span></div>
-          <div><span>TVA</span><span>0,00 €</span></div>
           <div class="grand"><span>Net à payer</span><span>${eur.format(t)}</span></div>
           ${acompte > 0 ? `<div style="color:#4B5563;font-size:9pt"><span>Acompte de ${esc(String(acompte))} % à la signature</span><span>${eur.format(t * acompte / 100)}</span></div>` : ""}` : ""}
           ${m ? `<div class="monthly"><span>Abonnement mensuel HT<br><small style="color:#6B7280">sans engagement</small></span><span class="big">${eur.format(m)} / mois</span></div>` : ""}
@@ -402,7 +438,13 @@
           <div class="sign"><b>Bon pour accord</b><br>Date, nom, signature et cachet du client, précédés de la mention manuscrite « Bon pour accord ».</div>
         </div>
         <p class="legal">Devis gratuit. Prestation réservée aux professionnels. Pas d'escompte pour paiement anticipé. Mentions légales (art. L441-10 et D441-5 du Code de commerce) : pénalités de retard au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement.</p>
-        <footer>${esc(EMETTEUR.nom)} · ${esc(EMETTEUR.titulaire)} · SIRET ${esc(EMETTEUR.siret)} · ${esc(EMETTEUR.site)} · TVA non applicable, art. 293 B du CGI</footer>`;
+        <footer data-fit>${esc(EMETTEUR.nom)} · ${esc(EMETTEUR.titulaire)} · SIRET ${esc(EMETTEUR.siret)} · ${esc(EMETTEUR.site)} · TVA non applicable, art. 293 B du CGI</footer>`;
+    }
+    // Si le devis dépasse une page A4, passer en mode compact (le PDF reste sur une seule page)
+    function fitPage() {
+      const doc = $("doc"); doc.classList.remove("compact");
+      const pagePx = doc.getBoundingClientRect().width * 297 / 210;
+      if (doc.scrollHeight > pagePx + 1) doc.classList.add("compact");
     }
     function renderAll() { renderList(); renderDoc(); if (current) { $("t-total").textContent = eur.format(total(current)); $("t-mois").textContent = mensuel(current) ? "+ " + eur.format(mensuel(current)) + " / mois" : ""; } }
 
@@ -459,10 +501,11 @@
       if (c.adresse) L.push(`Adresse : ${c.adresse.replace(/\n/g, ", ")}`);
       if (c.email) L.push(`E-mail : ${c.email}`);
       L.push(`Objet : ${current.objet}`, `Réf. devis : ${current.numero} du ${frDate(current.date)}`, "");
-      current.lignes.filter((l) => l.desc && !isMois(l)).forEach((l) => L.push(`- ${l.desc} : ${num(l.qte)} ${l.unite} × ${eur.format(num(l.pu))} = ${eur.format(num(l.qte) * num(l.pu))}`));
+      current.lignes.filter((l) => l.desc && !isMois(l)).forEach((l) => L.push(l.offert ? `- ${l.desc} : OFFERT (valeur ${eur.format(val(l))})` : `- ${l.desc} : ${num(l.qte)} ${l.unite} × ${eur.format(num(l.pu))} = ${eur.format(val(l))}`));
+      if (remise(current)) L.push(`- ${current.remiseLib || "Remise"}${current.remiseType === "pct" ? " (" + num(current.remiseVal) + " %)" : ""} : − ${eur.format(remise(current))}`);
       if (total(current)) L.push("", `Total HT (paiement unique) : ${eur.format(total(current))}`);
       const mm = current.lignes.filter((l) => l.desc && isMois(l));
-      if (mm.length) { L.push("", "ABONNEMENT MENSUEL (facture récurrente chaque mois, sans engagement) :"); mm.forEach((l) => L.push(`- ${l.desc} : ${eur.format(num(l.qte) * num(l.pu))} / mois`)); L.push(`Total mensuel HT : ${eur.format(mensuel(current))}`); }
+      if (mm.length) { L.push("", "ABONNEMENT MENSUEL (facture récurrente chaque mois, sans engagement) :"); mm.forEach((l) => L.push(l.offert ? `- ${l.desc} : OFFERT` : `- ${l.desc} : ${eur.format(val(l))} / mois`)); L.push(`Total mensuel HT : ${eur.format(mensuel(current))}`); }
       const txt = L.join("\n");
       try { await navigator.clipboard.writeText(txt); toast("Copié : colle-le dans ton logiciel de factures"); } catch { prompt("Copie ce texte :", txt); }
     });
