@@ -437,7 +437,7 @@
             ${d.paiement && (t > 0 || !m) ? `<p><b>Paiement :</b> ${esc(d.paiement)}</p>` : ""}
             ${m ? `<p><b>Abonnement mensuel :</b> ${eur.format(m)} HT par mois, à compter ${esc(d.aboDebut || DEFAUTS.aboDebut)}. Facturé chaque début de mois, payable à réception par virement ou prélèvement. ${esc(d.aboResiliation || DEFAUTS.aboResiliation)}</p>` : ""}
             <p><b>Retard de paiement :</b> les travaux${m ? " et la maintenance" : ""} sont suspendus jusqu'au règlement des sommes dues, et la mise en ligne n'intervient qu'après paiement complet.</p>
-            <p><b>Propriété :</b> le site, son code et les fichiers livrés restent la propriété d'ELM Design jusqu'au paiement intégral ; la cession des droits d'utilisation au client prend effet à ce moment-là.</p>
+            <p><b>Propriété :</b> ELM Design reste propriétaire du code source, des fichiers et de la conception du site. Après paiement intégral, le client reçoit une licence d'utilisation non exclusive, pour le monde entier et pour toute la durée d'exploitation du site, lui permettant de l'exploiter pour son activité ; les fichiers sources ne lui sont pas remis et le code ne peut être ni copié, ni modifié, ni confié à un tiers sans l'accord écrit d'ELM Design (cession possible sur devis). Les contenus fournis par le client (textes, photos, logo) restent sa propriété.</p>
             ${d.notes ? `<p>${esc(d.notes)}</p>` : ""}
           </div>
           <div class="sign"><b>Bon pour accord</b><br>Date, nom, signature et cachet du client, précédés de la mention manuscrite « Bon pour accord ».</div>
