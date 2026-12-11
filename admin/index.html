@@ -106,12 +106,15 @@
     .doc .totals .grand { border-top: 2px solid #111827; margin-top: 1mm; padding-top: 2.5mm; font-weight: 800; font-size: 13pt; }
     .doc .totals .grand span:last-child { color: #6D28D9; }
     .doc .tva { text-align: right; font-size: 8pt; color: #4B5563; margin-top: .5mm; }
-    .doc .conditions { margin-top: 4mm; display: grid; grid-template-columns: 2fr 1fr; gap: 6mm; break-inside: avoid; }
+    .doc .conditions { margin-top: 4mm; display: grid; grid-template-columns: 1.55fr 1fr; gap: 5mm; break-inside: avoid; }
     .doc .conditions h4 { margin: 0 0 2mm; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: #6B7280; }
     .doc .conditions p { margin: 0 0 1mm; font-size: 8pt; line-height: 1.36; }
     .doc p.legal { font-size: 7.2pt; color: #6B7280; margin: 2.5mm 0 2.5mm; line-height: 1.4; }
-    .doc .sign { border: 1px dashed #A78BFA; border-radius: 3mm; padding: 3.5mm; min-height: 28mm; align-self: start; font-size: 9pt; color: #4B5563; }
-    .doc .sign b { color: #111827; }
+    .doc .sign { border: 1px dashed #A78BFA; border-radius: 3mm; padding: 3.5mm; min-height: 62mm; align-self: stretch; display: flex; flex-direction: column; font-size: 8.5pt; color: #4B5563; }
+    .doc .sign b { color: #111827; font-size: 9.5pt; }
+    .doc .sign .hint { font-size: 7.5pt; margin: 1mm 0 3mm; line-height: 1.35; }
+    .doc .sign .field { border-bottom: 1px solid #D1D5DB; padding: 4.5mm 0 .8mm; }
+    .doc .sign .zone { flex: 1; min-height: 26mm; margin-top: 3mm; border-radius: 2mm; background: #FAF8FF; padding: 1.5mm 2mm; font-size: 7.5pt; color: #9CA3AF; }
     .doc footer { margin-top: auto; padding-bottom: 0; border-top: 1px solid #E5E7EB; padding-top: 2mm; font-size: 7pt; color: #6B7280; text-align: center; line-height: 1.5; }
 
     /* Mode compact : appliqué automatiquement quand le devis dépasse une page A4 */
@@ -128,7 +131,8 @@
     .doc.compact .totals .grand { font-size: 11.5pt; padding-top: 1.5mm; }
     .doc.compact .conditions { margin-top: 3mm; }
     .doc.compact .conditions p { font-size: 7.6pt; margin-bottom: .7mm; }
-    .doc.compact .sign { min-height: 22mm; }
+    .doc.compact .sign { min-height: 52mm; }
+    .doc.compact .sign .field { padding-top: 3.5mm; }
     .doc.compact p.legal { margin: 2mm 0; }
     @page { size: A4; margin: 0; }
     @media print {
@@ -440,7 +444,7 @@
             <p><b>Propriété :</b> ELM Design reste propriétaire du code source, des fichiers et de la conception du site. Après paiement intégral, le client reçoit une licence d'utilisation non exclusive, pour le monde entier et pour toute la durée d'exploitation du site, lui permettant de l'exploiter pour son activité ; les fichiers sources ne lui sont pas remis et le code ne peut être ni copié, ni modifié, ni confié à un tiers sans l'accord écrit d'ELM Design (cession possible sur devis). Les contenus fournis par le client (textes, photos, logo) restent sa propriété.</p>
             ${d.notes ? `<p>${esc(d.notes)}</p>` : ""}
           </div>
-          <div class="sign"><b>Bon pour accord</b><br>Date, nom, signature et cachet du client, précédés de la mention manuscrite « Bon pour accord ».</div>
+          <div class="sign"><b>Bon pour accord</b><div class="hint">Mention manuscrite « Bon pour accord », date, signature et cachet du client.</div><div class="field">Date :</div><div class="field">Nom et fonction :</div><div class="zone">Signature et cachet</div></div>
         </div>
         <p class="legal">Devis gratuit. Prestation réservée aux professionnels. Pas d'escompte pour paiement anticipé. Mentions légales (art. L441-10 et D441-5 du Code de commerce) : pénalités de retard au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement.</p>
         <footer data-fit>${esc(EMETTEUR.nom)} · ${esc(EMETTEUR.titulaire)} · SIRET ${esc(EMETTEUR.siret)} · ${esc(EMETTEUR.site)} · TVA non applicable, art. 293 B du CGI</footer>`;
