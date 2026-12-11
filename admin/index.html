@@ -58,6 +58,7 @@
     @media (max-width: 700px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
     .full { grid-column: 1 / -1; }
     label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    label.check { display: flex; align-items: center; gap: 8px; cursor: pointer; } label.check input { width: auto; margin: 0; }
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0A0D18; }
     textarea { min-height: 70px; resize: vertical; }
     .editor { display: grid; gap: 20px; }
@@ -209,6 +210,7 @@
           </label>
           <label>Valeur de la remise<input id="f-remise-val" type="number" min="0" step="1" inputmode="decimal" placeholder="Ex. : 10"></label>
           <label class="full">Intitulé de la remise (facultatif)<input id="f-remise-lib" placeholder="Ex. : Remise de lancement, Remise fidélité"></label>
+          <label class="full check"><input id="f-arrondi" type="checkbox"> Arrondir le total en ,90 € (comme l'estimation du simulateur)</label>
           <label class="full">Remarques (facultatif)<textarea id="f-notes" rows="2"></textarea></label>
         </div>
 
@@ -305,7 +307,11 @@
     const brut = (d) => d.lignes.filter((l) => !isMois(l) && !l.offert).reduce((s, l) => s + val(l), 0);
     const offertTotal = (d) => d.lignes.filter((l) => !isMois(l) && l.offert).reduce((s, l) => s + val(l), 0);
     const remise = (d) => { const b = brut(d), v = num(d.remiseVal); if (!v || !d.remiseType) return 0; return Math.min(b, d.remiseType === "pct" ? b * Math.min(v, 100) / 100 : v); };
-    const total = (d) => Math.round((brut(d) - remise(d)) * 100) / 100;
+    const avantArrondi = (d) => Math.round((brut(d) - remise(d)) * 100) / 100;
+    // Arrondi « en ,90 » : dizaine supérieure moins 10 centimes (1 499,60 → 1 499,90), comme le simulateur du site
+    const charm = (v) => Math.round((Math.ceil((v + 0.1) / 10 - 1e-9) * 10 - 0.1) * 100) / 100;
+    const total = (d) => { const t = avantArrondi(d); return d.arrondi && t > 0 ? charm(t) : t; };
+    const arrondi = (d) => Math.round((total(d) - avantArrondi(d)) * 100) / 100;
     const mensuel = (d) => d.lignes.filter((l) => isMois(l) && !l.offert).reduce((s, l) => s + val(l), 0);
 
     // ---------- Liste ----------
@@ -332,10 +338,12 @@
       $("editor").style.display = current ? "" : "none";
       if (!current) return;
       for (const [id, k] of Object.entries(FIELDS)) $(id).value = current[k] ?? "";
+      $("f-arrondi").checked = !!current.arrondi;
       for (const [id, k] of Object.entries(CLIENT)) $(id).value = current.client[k] ?? "";
       renderLines();
     }
     for (const [id, k] of Object.entries(FIELDS)) $(id).addEventListener("input", (e) => { if (!current) return; current[k] = e.target.value; touch(); });
+    $("f-arrondi").addEventListener("change", (e) => { if (!current) return; current.arrondi = e.target.checked; touch(); });
     for (const [id, k] of Object.entries(CLIENT)) $(id).addEventListener("input", (e) => { if (!current) return; current.client[k] = e.target.value; touch(); });
 
     const allItems = () => Object.values(CATALOGUE).flat();
@@ -425,9 +433,10 @@
         </table>
         <div class="totals">
           ${t > 0 || off || !m ? `
-          ${rem || off ? `<div><span>Sous-total HT</span><span>${eur.format(brut(d) + off)}</span></div>` : ""}
+          ${rem || off || arrondi(d) ? `<div><span>Sous-total HT</span><span>${eur.format(brut(d) + off)}</span></div>` : ""}
           ${off ? `<div class="minus"><span>Prestations offertes</span><span>− ${eur.format(off)}</span></div>` : ""}
           ${rem ? `<div class="minus"><span>${esc(d.remiseLib || "Remise")}${d.remiseType === "pct" ? " (" + esc(String(num(d.remiseVal)).replace(".", ",")) + " %)" : ""}</span><span>− ${eur.format(rem)}</span></div>` : ""}
+          ${arrondi(d) ? `<div><span>Arrondi</span><span>+ ${eur.format(arrondi(d))}</span></div>` : ""}
           <div><span>Total HT${m ? " (paiement unique)" : ""}</span><span>${eur.format(t)}</span></div>
           <div class="grand"><span>Net à payer</span><span>${eur.format(t)}</span></div>
           ${acompte > 0 ? `<div style="color:#4B5563;font-size:9pt"><span>Acompte de ${esc(String(acompte))} % à la signature</span><span>${eur.format(t * acompte / 100)}</span></div>` : ""}` : ""}
@@ -512,6 +521,7 @@
       L.push(`Objet : ${current.objet}`, `Réf. devis : ${current.numero} du ${frDate(current.date)}`, "");
       current.lignes.filter((l) => l.desc && !isMois(l)).forEach((l) => L.push(l.offert ? `- ${l.desc} : OFFERT (valeur ${eur.format(val(l))})` : `- ${l.desc} : ${num(l.qte)} ${l.unite} × ${eur.format(num(l.pu))} = ${eur.format(val(l))}`));
       if (remise(current)) L.push(`- ${current.remiseLib || "Remise"}${current.remiseType === "pct" ? " (" + num(current.remiseVal) + " %)" : ""} : − ${eur.format(remise(current))}`);
+      if (arrondi(current)) L.push(`- Arrondi : + ${eur.format(arrondi(current))}`);
       if (total(current)) L.push("", `Total HT (paiement unique) : ${eur.format(total(current))}`);
       const mm = current.lignes.filter((l) => l.desc && isMois(l));
       if (mm.length) { L.push("", "ABONNEMENT MENSUEL (facture récurrente chaque mois, sans engagement) :"); mm.forEach((l) => L.push(l.offert ? `- ${l.desc} : OFFERT` : `- ${l.desc} : ${eur.format(val(l))} / mois`)); L.push(`Total mensuel HT : ${eur.format(mensuel(current))}`); }

@@ -1,0 +1,26 @@
+/*! Icônes Font Awesome Free 6.4.0 (sous-ensemble : seules les icônes utilisées) — https://fontawesome.com
+    Licence : icônes CC BY 4.0, police SIL OFL 1.1, code MIT (voir fonts/LICENSE-font-awesome.txt) */
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:block;src:url(../fonts/fa-solid-subset.woff2) format("woff2")}
+.fa-solid,.fas{font-family:"Font Awesome 6 Free";font-weight:900;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;display:var(--fa-display,inline-block);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.fa-arrow-right::before{content:"\f061"}
+.fa-arrow-up-right-from-square::before{content:"\f08e"}
+.fa-bag-shopping::before{content:"\f290"}
+.fa-bars::before{content:"\f0c9"}
+.fa-circle-check::before{content:"\f058"}
+.fa-code::before{content:"\f121"}
+.fa-display::before{content:"\e163"}
+.fa-envelope::before{content:"\f0e0"}
+.fa-file-signature::before{content:"\f573"}
+.fa-laptop-code::before{content:"\f5fc"}
+.fa-list-check::before{content:"\f0ae"}
+.fa-location-dot::before{content:"\f3c5"}
+.fa-magnifying-glass-chart::before{content:"\e522"}
+.fa-mobile-screen::before{content:"\f3cf"}
+.fa-mobile-screen-button::before{content:"\f3cd"}
+.fa-paper-plane::before{content:"\f1d8"}
+.fa-phone::before{content:"\f095"}
+.fa-rocket::before{content:"\f135"}
+.fa-shield-halved::before{content:"\f3ed"}
+.fa-user-check::before{content:"\f4fc"}
+.fa-wand-magic-sparkles::before{content:"\e2ca"}
+.fa-xmark::before{content:"\f00d"}

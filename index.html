@@ -130,9 +130,8 @@
 }
   </script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin>
-  <!-- Icônes Font Awesome chargées sans bloquer l'affichage (vitesse = critère SEO) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+  <!-- Icônes : sous-ensemble Font Awesome hébergé sur le site (22 icônes, police de 3 Ko) -->
+  <link rel="stylesheet" href="css/icons.css?v=f5ba404e">
   <link rel="stylesheet" href="css/site.css?v=ee7c4480">
   <!-- Écran de chargement : logo préchargé, défilement bloqué tant qu'il est affiché -->
   <!-- Styles de l'écran de chargement intégrés à la page : il s'affiche correctement même si l'ancienne feuille de style est encore en cache -->
@@ -697,7 +696,7 @@
   <script type="module">
     if (matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").matches &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const { default: Lenis } = await import("https://unpkg.com/lenis@1.3.19/dist/lenis.mjs");
+      const { default: Lenis } = await import("/js/vendor/lenis-1.3.19.mjs");
       const lenis = new Lenis({ duration: 1.15, smoothWheel: true, anchors: { offset: -90 } });
       window.lenis = lenis;
       function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
