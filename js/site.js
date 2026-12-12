@@ -91,6 +91,17 @@
     });
   }, { threshold: 0.15 });
   $$('.reveal').forEach((el) => io.observe(el));
+  // Méthode : sur grand écran la frise se joue d'un bloc, sur mobile chaque étape s'active en arrivant à l'écran
+  const mp = $('#process-container');
+  if (mp) {
+    if (matchMedia('(min-width: 1024px)').matches) {
+      const mpIo = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { mp.classList.add('is-on'); mpIo.disconnect(); } }, { threshold: 0.25 });
+      mpIo.observe(mp);
+    } else {
+      const stIo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-on'); stIo.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+      $$('.mp-step', mp).forEach((st) => stIo.observe(st));
+    }
+  }
 
   /* ------------------------------------------------------------------
      7. Notification
