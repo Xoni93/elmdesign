@@ -250,7 +250,7 @@
     };
     const DEFAUTS = {
       acompte: 30,
-      paiement: "Acompte à la signature, solde à la livraison. Paiement par virement bancaire, à 30 jours maximum à réception de facture.",
+      paiement: "Acompte à la signature, solde à la livraison. Paiement par virement bancaire (IBAN indiqué sur la facture), à 30 jours maximum à réception de facture.",
       delai: "",
       aboDebut: "à la mise en ligne du site",
       aboResiliation: "Sans engagement de durée : résiliable à tout moment par simple e-mail, avec effet à la fin du mois en cours. Tout mois commencé est dû.",
@@ -448,7 +448,7 @@
             <h4>Conditions</h4>
             ${d.delai ? `<p><b>Délai de réalisation :</b> ${esc(d.delai)}</p>` : ""}
             ${d.paiement && (t > 0 || !m) ? `<p><b>Paiement :</b> ${esc(d.paiement)}</p>` : ""}
-            ${m ? `<p><b>Abonnement mensuel :</b> ${eur.format(m)} HT par mois, à compter ${esc(d.aboDebut || DEFAUTS.aboDebut)}. Facturé chaque début de mois, payable à réception par virement ou prélèvement. ${esc(d.aboResiliation || DEFAUTS.aboResiliation)}</p>` : ""}
+            ${m ? `<p><b>Abonnement mensuel :</b> ${eur.format(m)} HT par mois, à compter ${esc(d.aboDebut || DEFAUTS.aboDebut)}. Facturé chaque début de mois, payable par prélèvement SEPA mensuel (mandat signé à la mise en place) ou, à défaut, par virement bancaire à réception de facture. ${esc(d.aboResiliation || DEFAUTS.aboResiliation)}</p>` : ""}
             <p><b>Retard de paiement :</b> les travaux${m ? " et la maintenance" : ""} sont suspendus jusqu'au règlement des sommes dues, et la mise en ligne n'intervient qu'après paiement complet.</p>
             <p><b>Propriété :</b> ELM Design reste propriétaire du code source, des fichiers et de la conception du site. Après paiement intégral, le client reçoit une licence d'utilisation non exclusive, pour le monde entier et pour toute la durée d'exploitation du site, lui permettant de l'exploiter pour son activité ; les fichiers sources ne lui sont pas remis et le code ne peut être ni copié, ni modifié, ni confié à un tiers sans l'accord écrit d'ELM Design (cession possible sur devis). Les contenus fournis par le client (textes, photos, logo) restent sa propriété.</p>
             ${d.notes ? `<p>${esc(d.notes)}</p>` : ""}
